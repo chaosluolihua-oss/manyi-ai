@@ -35,3 +35,18 @@
 - Kept the existing icon.svg, which is present and referenced by the PWA manifest.
 - Changed cache key to manyi-ai-shell-v0.3A.0-fix1 so clients will not reuse the earlier failed pre-cache installation.
 - GitHub Pages deployment workflow had completed successfully before this correction; a new deployment is expected after this commit and must be checked separately.
+
+
+## V0.3A.1 — 2026-12-13（OCR 修复候选版）
+
+根据 Mate 80 实机反馈，V0.3A.0 的单气泡竖排 OCR 返回严重乱码，整页 OCR 在缺少可靠文字块坐标时还会退化成整页大框。
+
+修复：
+- 选中气泡 OCR 前先将裁剪区域最高放大 3 倍（最长边不超过 2400 px）。
+- 对 OCR 工作副本执行灰度化与适度对比度增强，不修改原图。
+- 竖排单气泡采用 Tesseract PSM 5（SINGLE_BLOCK_VERT_TEXT）；横排单气泡采用 PSM 6。
+- 整页识别采用 PSM 11（SPARSE_TEXT），尝试寻找分散文字区域。
+- 识别前设置 300 DPI 提示及保留词间空格参数。
+- 整页识别若无可靠位置框，不再创建覆盖整张漫画的假文字区域，改为提示用户手动框选。
+
+说明：这些改动是针对当前失败样本的工程优化，不代表准确率已经通过验收。需要在同一张漫画、同一个气泡上重新测试，并与 V0.3A.0 结果比较。
