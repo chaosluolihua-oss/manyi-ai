@@ -1,0 +1,16 @@
+{
+  "name": "漫译 AI",
+  "short_name": "漫译 AI",
+  "description": "手机端漫画日文 OCR、DeepSeek 翻译、擦字修复与中文嵌图",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#eef2f4",
+  "theme_color": "#17665e",
+  "icons": [
+    {"src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"},
+    {"src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}
+  ]
+}
