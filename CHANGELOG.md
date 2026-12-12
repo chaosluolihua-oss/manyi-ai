@@ -28,3 +28,10 @@
 - DeepSeek API 浏览器 CORS 与用户账户调用结果。
 - jpn_vert 语言包在实际网络环境的下载可达性。
 - OpenCV.js WASM 在目标设备的初始化和内存表现。
+
+
+## V0.3A.0 deployment correction — 2026-12-13
+- Fixed Service Worker pre-cache list: removed icon-192.png and icon-512.png references because those binary files are not present in the repository.
+- Kept the existing icon.svg, which is present and referenced by the PWA manifest.
+- Changed cache key to manyi-ai-shell-v0.3A.0-fix1 so clients will not reuse the earlier failed pre-cache installation.
+- GitHub Pages deployment workflow had completed successfully before this correction; a new deployment is expected after this commit and must be checked separately.
