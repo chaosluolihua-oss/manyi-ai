@@ -1,6 +1,6 @@
 'use strict';
-const CACHE='manyi-ai-shell-v0.3A.0';
-const SHELL=['./','./index.html','./manifest.webmanifest','./icon.svg','./icon-192.png','./icon-512.png'];
+const CACHE='manyi-ai-shell-v0.3A.0-fix1';
+const SHELL=['./','./index.html','./manifest.webmanifest','./icon.svg'];
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(SHELL)).then(()=>self.skipWaiting()));
 });
