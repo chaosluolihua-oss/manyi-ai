@@ -110,3 +110,12 @@
 - 当前没有将旧版 Tesseract 的失败结果冒充 PP-OCRv6-Manga 的实机结果。
 
 结论：V0.3B.2 为 OCR 精度优化候选版，代码静态检查通过，OCR 实机验收未完成。
+
+
+## V0.3B.2 GitHub Pages 部署结果（2026-12-13）
+- GitHub Actions workflow run：49099605620。
+- build：success。
+- deploy：success。
+- report-build-status：success。
+- 部署提交：e31b3ce39773db5972a834c15c2fdd7190224569。
+- Mate 80 实机 OCR 准确率：仍待用户验证。
