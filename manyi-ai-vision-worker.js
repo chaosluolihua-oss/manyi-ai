@@ -1,5 +1,5 @@
 /*
- * MY-ARCH-002 / V0.3B.0 vision worker.
+ * MY-ARCH-004 / V0.3B.2 OCR precision candidate worker.
  * Bubble segmentation is adapted from BubblePop web-demo by letmutex:
  * https://github.com/letmutex/bubble-pop
  * Upstream commit: 4d061822eb75994f8d9cc9c610d518654a8e4df0
@@ -249,13 +249,20 @@ function findTextComponents(pred, mapW, mapH, imageW, imageH, resizedW, resizedH
     let x1 = (maxX + 1) * sx;
     let y1 = (maxY + 1) * sy;
 
-    // Expand the DBNet core region slightly to include complete glyph edges.
-    const padX = Math.max(1, (x1 - x0) * 0.12);
-    const padY = Math.max(1, (y1 - y0) * 0.12);
-    x0 = Math.max(0, x0 - padX);
-    y0 = Math.max(0, y0 - padY);
-    x1 = Math.min(imageW, x1 + padX);
-    y1 = Math.min(imageH, y1 + padY);
+    // Approximate the upstream DB polygon "unclip" with an expanded
+    // axis-aligned rectangle. For a rectangle, offset = area * ratio / perimeter.
+    // The reference ONNX pipeline uses unclip_ratio=1.4 with pyclipper;
+    // this mobile-browser implementation avoids adding a native dependency.
+    const boxWidth = x1 - x0;
+    const boxHeight = y1 - y0;
+    const area = boxWidth * boxHeight;
+    const perimeter = 2 * (boxWidth + boxHeight);
+    const unclipOffset = perimeter > 0 ? (area * 1.4) / perimeter : 1;
+    const padding = Math.max(1, unclipOffset);
+    x0 = Math.max(0, x0 - padding);
+    y0 = Math.max(0, y0 - padding);
+    x1 = Math.min(imageW, x1 + padding);
+    y1 = Math.min(imageH, y1 + padding);
 
     const box = { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
     if (Math.min(box.w, box.h) >= 3 && box.w * box.h >= 12) {
@@ -285,7 +292,7 @@ async function recognizeLine(sourceCanvas, box) {
   }
 
   const targetH = 48;
-  const targetW = Math.max(16, Math.min(2048, Math.round(targetH * cropCanvas.width / Math.max(1, cropCanvas.height))));
+  const targetW = Math.max(16, Math.min(4096, Math.round(targetH * cropCanvas.width / Math.max(1, cropCanvas.height))));
   const resized = new OffscreenCanvas(targetW, targetH);
   const rctx = resized.getContext('2d', { willReadFrequently: true });
   rctx.fillStyle = 'white';
