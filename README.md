@@ -1,61 +1,77 @@
-# 漫译 AI V0.3A.0
+# 漫译 AI V0.3B.0
 
-任务编号：MY-ARCH-001  
+任务编号：MY-ARCH-002  
 开发部门：01 开发部  
-版本状态：手机端开发基线（待 Mate 80 实机验收）
+版本状态：自动气泡检测与漫画 OCR 候选版，等待 Mate 80 实机验收
 
 ## 当前功能
 
-- 手机端响应式网页界面。
-- 图片导入；超过手机处理建议尺寸时自动缩小工作副本。
-- 手动框选对白气泡/文字区域。
-- Tesseract.js 日文横排 `jpn`、竖排 `jpn_vert` 本地 OCR；选中气泡最高 3 倍放大、灰度/对比度增强，并按方向设置页面分割模式。
-- 区域原文、直译、润色稿人工校对。
-- DeepSeek `deepseek-flash` 两阶段文本翻译。
-- 手动擦字蒙版；OpenCV.js Telea inpaint 背景修复。
-- Canvas 中文换行、字号适配和 PNG 导出。
+- 手机端响应式网页界面、PWA。
+- 图片导入、工作副本缩放、手动框选和擦字。
+- 旧版 Tesseract.js 日文 OCR 保留作备用。
+- 新增 BubblePop 自动对白气泡分割。
+- 新增 PP-OCRv6-Manga 文字检测与日文/中文文字识别。
+- 自动将识别文字行归入气泡候选区域；气泡外文字保留为独立文字区域。
+- 日文竖排按从右至左、列内从上至下进行近似排序。
+- 原文、直译、润色稿人工校对。
+- DeepSeek 两阶段文本翻译（仅用户主动确认后发送文字）。
+- OpenCV.js Telea inpaint 背景修复。
+- Canvas 中文嵌图、自动换行、字号适配、PNG 导出。
 - IndexedDB 本机项目保存与恢复。
-- PWA manifest 与 Service Worker 静态外壳缓存。
+
+## 新增模型与首次加载
+
+点击「智能识别：自动找气泡 + 漫画 OCR」后，首次需要联网下载：
+
+- BubblePop 气泡模型：约 3.75 MB。
+- PP-OCRv6-Manga 检测模型：约 1.82 MB。
+- PP-OCRv6-Manga 识别模型：约 21.3 MB。
+- 日文/中文字符表：约 76 KB。
+- 另需下载 ONNX Runtime Web 和 WASM 运行时文件。
+
+模型文件合计约 27 MB（不含运行时）。下载后通过浏览器 Cache API 缓存；清理浏览器站点数据后可能需要重新下载。
+
+模型推理在浏览器本机运行，不会上传漫画图片。模型下载依赖 Hugging Face、GitHub Raw 和 jsDelivr 的网络可达性；若跨域或网络请求失败，页面会提示错误，手动框选和旧版 OCR 仍可使用。
+
+## 技术来源与许可
+
+- BubblePop：letmutex/bubble-pop，Apache-2.0，固定代码提交 `4d061822eb75994f8d9cc9c610d518654a8e4df0`。
+- PP-OCRv6-Manga：Kellenok/PP-OCRv6_manga v0.3，通过 neavo 镜像加载，Apache-2.0。
+- ONNX Runtime Web：Microsoft，MIT，运行时从 jsDelivr 加载。
+- 详细归属与许可见 `THIRD-PARTY-NOTICES.md`。
 
 ## 运行
 
-1. 将仓库部署到 HTTPS 静态托管（例如 GitHub Pages）。
-2. 在手机浏览器打开站点。
-3. 导入图片，框选气泡，执行 OCR 或手动录入。
-4. 在翻译区输入自己的 DeepSeek API Key，按提示逐阶段确认请求。
-5. 在原图上用擦字画笔标记原文，执行背景修复。
-6. 生成中文嵌图预览并下载 PNG。
-
-PWA 安装需要 HTTPS 或 localhost；直接打开 `file://` 通常不能注册 Service Worker。
+1. 使用 HTTPS 打开 GitHub Pages。
+2. 导入漫画图片。
+3. 点击「智能识别：自动找气泡 + 漫画 OCR」。
+4. 等待模型下载和本机推理完成。
+5. 人工核对气泡框、日文原文及阅读顺序。
+6. 确认文本无误后，才进行 DeepSeek 翻译。
 
 ## 费用与隐私
 
-- 不需要购买云服务器或域名。
-- 本版本没有自带后端，不会代用户创建或购买云资源。
-- 图片、OCR、修复和嵌图默认在本机完成。
-- 只有用户主动确认翻译时，才向 DeepSeek 发送文字内容。
-- API Key 仅在当前页面内存中，不写入本地存储或导出文件。
-- DeepSeek API 调用可能产生费用，以官方账户和价格页为准。
-- 浏览器直连可能受 CORS 限制；若失败，本版明确报错，不绕过浏览器安全策略。
+- 不需要购买云服务器、域名或付费 OCR API。
+- OCR 和图像识别均在本机浏览器执行。
+- 图片不会发送给 OCR 服务端。
+- DeepSeek API 调用可能产生费用；必须由用户主动确认。
+- API Key 只保存在当前页面内存，不写入 IndexedDB、LocalStorage 或导出文件。
 
-## V0.3A.1 OCR 修复候选
+## V0.3B.0 验收边界
 
-- 竖排单气泡：PSM 5；横排单气泡：PSM 6；整页：PSM 11。
-- 整页识别没有可靠位置框时不再创建整页大框。
-- 本轮优化尚未通过 Mate 80 复测，不能据此宣称漫画 OCR 已合格。
-
-## 技术边界
-
-- Tesseract.js 不能保证复杂漫画艺术字、拟声词或竖排文字完全正确。
-- OCR 整页候选框不等同于气泡分割；必要时手动框选整个气泡。
-- OpenCV inpaint 对小范围背景修复有效，不是生成式重绘。
-- 真正跨应用系统悬浮窗不属于本 PWA，后续需独立原生模块和设备权限验证。
+- 新模型代码已接入页面，但尚未通过 Mate 80 真机推理验收。
+- 模型卡公布的基准不代表本项目浏览器移植结果达到相同精度。
+- 气泡检测、文字行检测和阅读顺序均为候选结果，必须人工校对。
+- 透明气泡、拟声词、艺术字、跨气泡文本、极低清晰度图像仍可能漏检或误检。
+- 若模型加载失败，手动框选与 Tesseract 备用路径保留。
 
 ## 项目文件
 
-- `index.html`：应用本体
-- `manifest.webmanifest`：PWA 安装信息
-- `sw.js`：静态应用外壳缓存
-- `icon.svg`：应用图标
-- `CHANGELOG.md`：版本记录
-- `QA-CHECKLIST.md`：测试清单
+- `index.html`：应用本体和交互。
+- `manyi-ai-vision-worker.js`：BubblePop 与 PP-OCRv6-Manga 本机推理。
+- `manifest.webmanifest`：PWA 安装信息。
+- `sw.js`：应用外壳缓存。
+- `CHANGELOG.md`：版本记录。
+- `QA-CHECKLIST.md`：测试清单。
+- `TEST-RESULTS.md`：实机与静态测试记录。
+- `THIRD-PARTY-NOTICES.md`：第三方模型、代码和运行时归属。
