@@ -80,3 +80,12 @@
 - 校对列表来源标签同步区分。
 - GitHub 代码静态 JavaScript 语法检查：PASS。
 - Mate 80 部署后交互验收：待用户测试。
+
+
+## V0.3B.1 GitHub Pages 部署结果（2026-12-13）
+- GitHub Actions workflow run：49084602418。
+- build：success。
+- deploy：success。
+- report-build-status：success。
+- 部署提交：c549829349cc32e0d38f427761edbe67059a9b46。
+- Mate 80 页面交互验收：待用户刷新后测试；目前仅完成静态语法和部署检查。
