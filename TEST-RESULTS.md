@@ -38,3 +38,23 @@
 - Edge 与出境易内置浏览器分别测试。
 
 结论：V0.3A.1 的手动框选可用，但日文 OCR 准确率仍未通过；自动区域检测尚未获得有效测试证据。不得将 V0.3A.1 标记为 OCR 验收通过。
+
+
+## MY-ARCH-002 / V0.3B.0 静态检查记录（2026-12-13）
+- index.html 内联脚本：语法解析 PASS。
+- manyi-ai-vision-worker.js：语法解析 PASS。
+- sw.js：语法解析 PASS。
+- 智能识别按钮：存在并绑定 Worker。
+- Service Worker shell：包含 manyi-ai-vision-worker.js。
+- 模型缓存：独立 Cache API 缓存名 manyi-ai-models-v0.3B.0；Service Worker 激活时保留该缓存。
+- 模型来源：BubblePop 固定 GitHub commit；PP-OCRv6-Manga 镜像固定完整 commit；第三方许可文件已加入仓库。
+
+## 尚未进行的实机测试
+- 当前没有在 Mate 80 上下载或运行 ONNX 模型。
+- 尚未验证 Hugging Face / GitHub Raw / jsDelivr 跨域模型下载。
+- 尚未验证 ONNX Runtime Web WASM 初始化。
+- 尚未验证 BubblePop 气泡分割、PP-OCRv6-Manga 检测和识别输出。
+- 尚未测量首次下载时间、内存占用、运行速度和缓存命中。
+- 尚未在 Edge 或出境易内置浏览器测试。
+
+结论：V0.3B.0 已完成代码集成和静态语法检查，状态为“待 Mate 80 实机验收”。不得将自动气泡检测或新 OCR 标记为 PASS。
