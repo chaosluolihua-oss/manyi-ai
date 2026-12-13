@@ -50,3 +50,32 @@
 - 整页识别若无可靠位置框，不再创建覆盖整张漫画的假文字区域，改为提示用户手动框选。
 
 说明：这些改动是针对当前失败样本的工程优化，不代表准确率已经通过验收。需要在同一张漫画、同一个气泡上重新测试，并与 V0.3A.0 结果比较。
+
+
+## V0.3B.0 — 2026-12-13（MY-ARCH-002 自动视觉识别候选版）
+
+新增：
+- 独立 `manyi-ai-vision-worker.js`，将视觉推理移出页面主线程。
+- BubblePop 气泡分割模型，使用 ONNX Runtime Web WASM 在浏览器本机运行。
+- PP-OCRv6-Manga v0.3 文字检测与识别模型，支持日文/中文漫画文字。
+- 自动把文字行按位置归入气泡候选区域；气泡外文字作为独立区域。
+- 竖排日文采用从右至左、列内从上至下的近似阅读顺序。
+- 模型通过 Cache API 缓存，Service Worker 更新时保留模型缓存。
+- 旧版 Tesseract OCR 和手动框选保留作备用。
+
+模型来源：
+- BubblePop：letmutex/bubble-pop，Apache-2.0，固定提交 `4d061822eb75994f8d9cc9c610d518654a8e4df0`。
+- PP-OCRv6-Manga：Kellenok v0.3 / neavo 镜像，Apache-2.0。
+- ONNX Runtime Web 1.22.0：MIT，CDN 加载。
+
+首次下载模型约 27 MB，另需下载 ONNX Runtime Web/WASM。模型不打包进 GitHub 仓库，浏览器首次使用时从上游来源获取并缓存。图像推理在本机执行。
+
+待验收：
+- Mate 80 / HarmonyOS 7 Worker、OffscreenCanvas 和 WASM 兼容性。
+- 模型文件跨域下载、缓存和离线二次加载。
+- BubblePop 气泡分割效果。
+- PP-OCRv6-Manga 文字检测、竖排识别和阅读顺序。
+- 自动分组是否正确对应气泡。
+- 低内存、网络中断和模型下载失败时的错误恢复。
+
+注意：本版本为集成候选版，代码提交和模型卡基准均不等于 Mate 80 实机验收通过。
