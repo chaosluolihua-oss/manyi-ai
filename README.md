@@ -36,7 +36,7 @@
 ## 技术来源与许可
 
 - BubblePop：letmutex/bubble-pop，Apache-2.0，固定代码提交 `4d061822eb75994f8d9cc9c610d518654a8e4df0`。
-- PP-OCRv6-Manga：Kellenok/PP-OCRv6_manga v0.3，通过 neavo 镜像加载，Apache-2.0。
+- PP-OCRv6-Manga：Kellenok/PP-OCRv6_manga v0.3，通过 neavo 镜像固定提交 `851eb0e498007ca66420b410e102f5107416b8f6` 加载，Apache-2.0。
 - ONNX Runtime Web：Microsoft，MIT，运行时从 jsDelivr 加载。
 - 详细归属与许可见 `THIRD-PARTY-NOTICES.md`。
 
