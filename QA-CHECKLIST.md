@@ -31,3 +31,24 @@
 - [ ] 日文 OCR 准确率达到验收标准。
 
 注意：代码修复提交不等于实机复测通过。手动框选结果不得作为自动气泡检测能力的证据。OCR 仍须人工核对，不能将低质量结果发送给 DeepSeek。
+
+
+## MY-ARCH-002 / V0.3B.0 静态检查
+- [x] 新增智能识别按钮并接入独立 Worker。
+- [x] Service Worker 预缓存视觉 Worker 文件。
+- [x] 更新 PWA 缓存键至 V0.3B.0，并保留模型缓存。
+- [x] index.html 内联 JavaScript 语法检查通过。
+- [x] manyi-ai-vision-worker.js 语法检查通过。
+- [x] sw.js 语法检查通过。
+- [x] 模型来源、固定提交和第三方许可文件已登记。
+- [ ] ONNX Runtime Web/WASM 首次下载。
+- [ ] BubblePop ONNX 模型加载与推理。
+- [ ] PP-OCRv6-Manga 检测模型加载与推理。
+- [ ] PP-OCRv6-Manga 识别模型加载与推理。
+- [ ] Mate 80 自动气泡检测效果。
+- [ ] Mate 80 日文竖排 OCR 准确率。
+- [ ] 自动分组与阅读顺序人工验收。
+- [ ] 第二次打开时模型缓存命中。
+- [ ] Edge 与出境易内置浏览器分别测试。
+
+注意：静态语法检查通过不代表 ONNX 模型已成功加载。模型跨域下载、运行时、OffscreenCanvas、WASM 内存和识别效果均须真机测试。
