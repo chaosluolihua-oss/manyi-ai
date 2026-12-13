@@ -65,7 +65,7 @@
 
 模型来源：
 - BubblePop：letmutex/bubble-pop，Apache-2.0，固定提交 `4d061822eb75994f8d9cc9c610d518654a8e4df0`。
-- PP-OCRv6-Manga：Kellenok v0.3 / neavo 镜像，Apache-2.0。
+- PP-OCRv6-Manga：Kellenok v0.3 / neavo 镜像，固定提交 `851eb0e498007ca66420b410e102f5107416b8f6`，Apache-2.0。
 - ONNX Runtime Web 1.22.0：MIT，CDN 加载。
 
 首次下载模型约 27 MB，另需下载 ONNX Runtime Web/WASM。模型不打包进 GitHub 仓库，浏览器首次使用时从上游来源获取并缓存。图像推理在本机执行。
