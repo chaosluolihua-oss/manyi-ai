@@ -16,7 +16,7 @@
 <body>
 <main>
 <header>
-  <h1>漫译 AI <span class="version">V0.3A.1</span></h1>
+  <h1>漫译 AI <span class="version">V0.3B.0</span></h1>
   <p class="sub">手机端漫画翻译 · 本地 OCR · DeepSeek 自然化 · 擦字修复 · 中文嵌图</p>
 </header>
 <div class="banner"><strong>本地优先：</strong>图片、OCR、擦字和嵌图在当前设备处理。DeepSeek 只接收你确认发送的文字，不上传原图。API Key 仅保存在当前页面内存，关闭或刷新页面后需要重新输入。翻译 API 可能产生费用。</div>
@@ -111,6 +111,7 @@
 
 <details>
   <summary>版本说明与当前限制</summary>
+  <p><strong>V0.3B.0：</strong>新增 BubblePop 自动气泡分割与 PP-OCRv6-Manga 漫画文字检测/识别，首次使用需下载模型并由浏览器本机运行；当前仍是候选版，需人工核对。</p>
   <p><strong>V0.3A.1：</strong>在旧 V0.2 实验原型之后，新增本地项目保存、擦字蒙版、OpenCV 背景修复、中文 Canvas 嵌图和 PWA 外壳。</p>
   <p>本版本是手机端开发基线，不是最终版。PWA 安装要求通过 HTTPS 或 localhost 访问；直接打开 HTML 文件不能注册 Service Worker。OCR 和 OpenCV 首次加载依赖网络。DeepSeek 浏览器直连可能受 CORS 限制；如果被拦截，本版本不会绕过浏览器安全策略，也不会自动购买或部署中转服务。</p>
   <p>擦字修复依赖 OpenCV inpaint，适合小范围文字清除；复杂人物线稿、纹理和大面积背景仍可能出现瑕疵。请先预览再下载，原始导入图片不会被覆盖。</p>
