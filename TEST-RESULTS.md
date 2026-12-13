@@ -97,3 +97,16 @@
 - AI 自动识别区域得以保留，不会因撤销手动框选而被一并清除。
 - 「删除选中区域」及来源颜色区分随版本一并交付；用户确认本次修改整体可正常使用。
 - 验收结论：PASS（用户实机确认）。
+
+
+## MY-ARCH-004 / V0.3B.2 日文竖排 OCR 精度优化（2026-12-13）
+- 代码审查确认：PP-OCRv6-Manga 的 BGR 归一化、竖排文字列 90° CCW 旋转、CTC greedy 解码和字符表索引结构与上游 ONNX 示例的基本流程一致。
+- 已修正检测框扩边：从固定 12% 改为基于矩形面积/周长的 unclip_ratio=1.4 近似扩边。
+- 识别输入宽度上限从 2048 提高至 4096，降低长竖排列被过度压缩的可能。
+- index.html 内联 JavaScript 语法：PASS。
+- manyi-ai-vision-worker.js JavaScript 语法：PASS。
+- Service Worker 缓存键更新为 manyi-ai-shell-v0.3B.2-r1；模型缓存键保持不变，避免重新下载模型。
+- Mate 80 实机 OCR 准确率：待测试。
+- 当前没有将旧版 Tesseract 的失败结果冒充 PP-OCRv6-Manga 的实机结果。
+
+结论：V0.3B.2 为 OCR 精度优化候选版，代码静态检查通过，OCR 实机验收未完成。
