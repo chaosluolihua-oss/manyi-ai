@@ -74,11 +74,12 @@
 | Service Worker 外壳缓存键 | `manyi-ai-shell-v0.3B.2-r1` |
 | 视觉模型缓存键 | `manyi-ai-models-v0.3B.0`（本轮保持不变，以避免模型重复下载） |
 | GitHub Pages 地址 | https://chaosluolihua-oss.github.io/manyi-ai/ |
-| 最近提交 | `ed155dab8565ae550d1eed616661b9f6fa86980f` |
-| 最近提交说明 | `test: record V0.3B.2 Pages deployment success` |
-| 最近 Pages 工作流 | `49099687303` |
-| 最近部署结果 | build、deploy、report-build-status 均为 success |
-| 最近部署对应提交 | `ed155dab8565ae550d1eed616661b9f6fa86980f` |
+| V0.3B.2 应用版本部署提交 | `ed155dab8565ae550d1eed616661b9f6fa86980f` |
+| V0.3B.2 应用版本部署工作流 | `49099687303`，build、deploy、report-build-status 均为 success |
+| 主账 V1.0 首次提交 | `6b12984f69c9ecb0f2ee7e48a30eccbdcff16090` |
+| 主账首次提交 Pages 工作流 | `49131589749`，build、deploy、report-build-status 均为 success |
+| 主账首次提交部署对应提交 | `6b12984f69c9ecb0f2ee7e48a30eccbdcff16090` |
+| Pages 地址（部署日志确认） | https://chaosluolihua-oss.github.io/manyi-ai/ |
 | 核查日期 | 2026-12-13（GitHub 工作流时间为 UTC） |
 
 GitHub Pages 工作流成功证明静态页面已完成部署，不代表 OCR、图像修复、翻译 API 或所有浏览器功能已经通过真机验收。
@@ -177,7 +178,7 @@ M40Pad 的准备和验证不属于当前 OCR 主线的前置条件，不得因�
 
 | 日期（UTC） | 版本 | 任务编号 | 更新内容 | 证据 |
 |---|---|---|---|---|
-| 2026-12-13 | V1.0 | MY-MGMT-001 | 建立唯一项目主账首版；登记仓库、V0.3B.2、Pages 最近部署、现有开发任务、设备、风险及下一步计划。状态为待项目负责人最终确认。 | GitHub 仓库、VERSION、README、CHANGELOG、TEST-RESULTS、QA-CHECKLIST、GitHub Actions 最近成功工作流及 MY-KF-DEVICE-001 交接记录。 |
+| 2026-12-13 | V1.0 | MY-MGMT-001 | 建立唯一项目主账首版；登记仓库、V0.3B.2、应用版本部署、主账文件提交部署、现有开发任务、设备、风险及下一步计划。状态为待项目负责人最终确认。 | GitHub 仓库、VERSION、README、CHANGELOG、TEST-RESULTS、QA-CHECKLIST、GitHub Actions 工作流 49099687303 与 49131589749、MY-KF-DEVICE-001 交接记录。 |
 
 ---
 
