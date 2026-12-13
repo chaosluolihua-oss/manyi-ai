@@ -1,3 +1,13 @@
+/*
+ * MY-ARCH-002 / V0.3B.0 vision worker.
+ * Bubble segmentation is adapted from BubblePop web-demo by letmutex:
+ * https://github.com/letmutex/bubble-pop
+ * Upstream commit: 4d061822eb75994f8d9cc9c610d518654a8e4df0
+ * Copyright (c) BubblePop contributors; Apache-2.0.
+ * This file has been modified for Manyi AI: worker lifecycle, model caching,
+ * bounding-box extraction, PP-OCRv6-Manga integration and bubble/text grouping.
+ * See THIRD-PARTY-NOTICES.md and LICENSES/Apache-2.0.txt.
+ */
 'use strict';
 
 const ORT_VERSION = '1.22.0';
@@ -5,9 +15,9 @@ const ORT_SCRIPT = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@' + ORT_VERSION
 const ORT_WASM_DIR = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@' + ORT_VERSION + '/dist/';
 const CACHE_NAME = 'manyi-ai-models-v0.3B.0';
 const BUBBLE_MODEL_URL = 'https://raw.githubusercontent.com/letmutex/bubble-pop/4d061822eb75994f8d9cc9c610d518654a8e4df0/web-demo/assets/model.onnx';
-const DET_MODEL_URL = 'https://huggingface.co/neavo/PP-OCRv6-Manga/resolve/851eb0e/det/manga_det.onnx';
-const REC_MODEL_URL = 'https://huggingface.co/neavo/PP-OCRv6-Manga/resolve/851eb0e/rec/manga_rec.onnx';
-const DICT_URL = 'https://huggingface.co/neavo/PP-OCRv6-Manga/resolve/851eb0e/ppocrv6_dict.txt';
+const DET_MODEL_URL = 'https://huggingface.co/neavo/PP-OCRv6-Manga/resolve/851eb0e498007ca66420b410e102f5107416b8f6/det/manga_det.onnx';
+const REC_MODEL_URL = 'https://huggingface.co/neavo/PP-OCRv6-Manga/resolve/851eb0e498007ca66420b410e102f5107416b8f6/rec/manga_rec.onnx';
+const DICT_URL = 'https://huggingface.co/neavo/PP-OCRv6-Manga/resolve/851eb0e498007ca66420b410e102f5107416b8f6/ppocrv6_dict.txt';
 
 let ortReady = false;
 let bubbleSession = null;
