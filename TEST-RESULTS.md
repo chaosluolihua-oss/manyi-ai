@@ -119,3 +119,13 @@
 - report-build-status：success。
 - 部署提交：e31b3ce39773db5972a834c15c2fdd7190224569。
 - Mate 80 实机 OCR 准确率：仍待用户验证。
+
+
+## MY-DEV-OCR-001 / V0.3B.3 静态测试（2026-12-14）
+- 用户 Mate 80 截图确认：手动红色擦字蒙版正常，OpenCV 下载失败，背景未得到修复（FAIL）。
+- 代码检查：V0.3B.2 仅使用 `docs.opencv.org/4.x/opencv.js`，且经典脚本强制设置 `crossOrigin='anonymous'`。
+- 修改：增加 jsDelivr / unpkg 两条固定版本镜像及官方文档回退；下载/初始化错误支持重试。
+- `index.html` 内联 JavaScript 语法：PASS。
+- GitHub Pages 部署：待核查。
+- Mate 80 / Edge 后台修复：待实机验证；下载源可用性和网络耗时尚未经真机确认。
+- 数据安全：不主动清理原图、擦字标记、项目数据库或翻译结果。
