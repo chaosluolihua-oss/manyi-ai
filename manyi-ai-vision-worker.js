@@ -136,6 +136,9 @@ async function detectBubbles(bitmap) {
     }
     const outH = dims[1];
     const outW = dims[2];
+    if (outH !== height || outW !== width) {
+      throw new Error('BubblePop 输出尺寸不兼容：' + dims.join('×'));
+    }
     const logits = output.data;
     const labels = new Int32Array(outW * outH);
     const queue = new Int32Array(outW * outH);
@@ -414,6 +417,7 @@ function buildGroups(bubbles, lines, direction) {
   for (const bubble of bubbles) {
     const contained = [];
     for (let i = 0; i < lines.length; i++) {
+      if (assigned.has(i)) continue;
       const line = lines[i];
       const cx = line.box.x + line.box.w / 2;
       const cy = line.box.y + line.box.h / 2;
