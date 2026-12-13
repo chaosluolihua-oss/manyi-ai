@@ -41,8 +41,11 @@
     <div><label for="textAlign">中文排版</label><select id="textAlign"><option value="center">居中</option><option value="left">左对齐</option></select></div>
   </div>
   <div class="row">
-    <button id="ocrPageBtn">识别整页文字</button>
-    <button id="ocrRegionBtn" class="secondary">识别选中区域</button>
+    <button id="ocrPageBtn">旧版 OCR：识别整页</button>
+    <button id="ocrRegionBtn" class="secondary">旧版 OCR：识别选中区域</button>
+  </div>
+  <div class="row">
+    <button id="autoDetectBtn">智能识别：自动找气泡 + 漫画 OCR</button>
   </div>
   <div class="row">
     <button id="clearMaskBtn" class="secondary">清除擦字标记</button>
@@ -50,7 +53,7 @@
   </div>
   <progress id="progress" class="progress hidden" max="1" value="0"></progress>
   <p id="status" class="status" role="status" aria-live="polite">等待导入图片。</p>
-  <p class="keynote">OCR 首次运行需要联网下载 Tesseract.js 和日文语言模型；下载后浏览器可缓存。日文竖排、艺术字、拟声词和复杂分镜仍需人工校对。整页识别生成的是候选文字块，不保证等于真实气泡。</p>
+  <p class="keynote">智能识别首次运行需要联网下载 ONNX Runtime 和约 27 MB 的漫画模型；模型会缓存在本机浏览器。图像推理在本机完成，不上传漫画图片。旧版 Tesseract OCR 仍保留作备用。艺术字、拟声词、透明气泡和复杂分镜仍需人工校对。</p>
 </section>
 
 <section>
@@ -112,7 +115,7 @@
   <p>本版本是手机端开发基线，不是最终版。PWA 安装要求通过 HTTPS 或 localhost 访问；直接打开 HTML 文件不能注册 Service Worker。OCR 和 OpenCV 首次加载依赖网络。DeepSeek 浏览器直连可能受 CORS 限制；如果被拦截，本版本不会绕过浏览器安全策略，也不会自动购买或部署中转服务。</p>
   <p>擦字修复依赖 OpenCV inpaint，适合小范围文字清除；复杂人物线稿、纹理和大面积背景仍可能出现瑕疵。请先预览再下载，原始导入图片不会被覆盖。</p>
 </details>
-<div class="foot">漫译 AI · MY-ARCH-001 · V0.3A.1 · 本地优先</div>
+<div class="foot">漫译 AI · MY-ARCH-002 · V0.3B.0 · 本地优先</div>
 </main>
 <script>
 'use strict';
@@ -126,7 +129,7 @@ const maskCanvas = document.createElement('canvas');
 const overlayCanvas = document.createElement('canvas');
 let baseCtx = baseCanvas.getContext('2d'), maskCtx = maskCanvas.getContext('2d'), overlayCtx = overlayCanvas.getContext('2d');
 let imageLoaded = false, regions = [], selectedId = null, tool = 'box', pointerDown = false, pointerStart = null, lastPoint = null, draftBox = null;
-let ocrWorker = null, ocrWorkerLang = '', tesseractPromise = null, cvPromise = null, cleanCanvas = document.createElement('canvas'), cleanReady = false;
+let ocrWorker = null, ocrWorkerLang = '', tesseractPromise = null, cvPromise = null, visionWorker = null, cleanCanvas = document.createElement('canvas'), cleanReady = false;
 let originalName = 'manga-image', busy = false, installPrompt = null;
 const MAX_FILE_BYTES = 25 * 1024 * 1024, MAX_PIXELS = 12_000_000, MAX_SIDE = 5000;
 const DB_NAME = 'manyi-ai-local', DB_VERSION = 1, DB_STORE = 'projects';
@@ -138,7 +141,7 @@ const OPENCV_JS = 'https://docs.opencv.org/4.x/opencv.js';
 function setStatus(message, kind='') { $('status').textContent = message; $('status').className = 'status' + (kind ? ' ' + kind : ''); }
 function setBusy(value) { busy = value; document.querySelectorAll('button,input,textarea,select').forEach(el => { if (el.id !== 'modelName') el.disabled = value; }); $('progress').classList.toggle('hidden', !value); }
 function makeId() { return 'R' + Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
-function newRegion(box=null, original='') { return {id:makeId(),box,original,literal:'',translation:'',speaker:'',style:'',direction:$('ocrDirection').value,type:'unknown',review:'待复核',confidence:null}; }
+function newRegion(box=null, original='') { return {id:makeId(),box,original,literal:'',translation:'',speaker:'',style:'',direction:$('ocrDirection').value,type:'unknown',review:'待复核',confidence:null,source:'manual'}; }
 function resizeWorkCanvases(w,h) { [baseCanvas,maskCanvas,overlayCanvas,cleanCanvas,sourceView,resultView].forEach(c=>{c.width=w;c.height=h;}); baseCtx=baseCanvas.getContext('2d');maskCtx=maskCanvas.getContext('2d');overlayCtx=overlayCanvas.getContext('2d');sctx=sourceView.getContext('2d');rctx=resultView.getContext('2d');maskCtx.fillStyle='#000';maskCtx.fillRect(0,0,w,h);cleanReady=false; }
 function redrawSource() {
   if (!imageLoaded) { sctx.clearRect(0,0,sourceView.width,sourceView.height);sctx.fillStyle='#dce5e8';sctx.fillRect(0,0,sourceView.width,sourceView.height);sctx.fillStyle='#425968';sctx.font='22px sans-serif';sctx.textAlign='center';sctx.fillText('导入漫画图片',sourceView.width/2,sourceView.height/2);return; }
@@ -154,7 +157,7 @@ function renderRegionList() {
   regions.forEach((r,index)=>{
     const card=document.createElement('div');card.className='region'+(r.id===selectedId?' selected':'');
     const head=document.createElement('div');head.className='regionHead';
-    const title=document.createElement('button');title.type='button';title.className='secondary';title.textContent=`${index+1}. ${r.box?'已定位':'无坐标'} · ${r.review||'待复核'}`;title.onclick=()=>{selectedId=r.id;redrawSource();renderRegionList();};
+    const title=document.createElement('button');title.type='button';title.className='secondary';title.textContent=`${index+1}. ${r.source==='auto'?'自动检测':'手动区域'} · ${r.review||'待复核'}`;title.onclick=()=>{selectedId=r.id;redrawSource();renderRegionList();};
     const controls=document.createElement('div');controls.className='row';controls.style.margin='0';
     const up=smallButton('↑',()=>moveRegion(index,-1));const down=smallButton('↓',()=>moveRegion(index,1));const del=smallButton('删除',()=>{regions=regions.filter(x=>x.id!==r.id);if(selectedId===r.id)selectedId=null;redrawSource();renderRegionList();});
     controls.append(up,down,del);head.append(title,controls);card.append(head);
@@ -273,6 +276,81 @@ async function runOCR(scope){
   }
 }
 $('ocrPageBtn').onclick=()=>runOCR('page');$('ocrRegionBtn').onclick=()=>runOCR('selected');
+$('autoDetectBtn').onclick=async()=>{
+  if(!imageLoaded){setStatus('请先导入漫画图片。','error');return;}
+  if(typeof Worker==='undefined'||typeof createImageBitmap!=='function'){
+    setStatus('当前浏览器不支持视觉识别 Worker，请改用最新版 Edge。','error');return;
+  }
+  setBusy(true);
+  setStatus('准备加载本地漫画识别模型…');
+  try{
+    if(!visionWorker){
+      visionWorker=new Worker('./manyi-ai-vision-worker.js');
+      visionWorker.onmessage=event=>{
+        const data=event.data||{};
+        if(data.type==='progress'){
+          setStatus(data.message||'正在处理…');
+          $('progress').value=Number.isFinite(data.progress)?data.progress:0.15;
+          return;
+        }
+        if(data.type==='error'){
+          setBusy(false);
+          setStatus('智能识别失败：'+(data.message||'未知错误')+'。手动框选功能仍可使用。','error');
+          return;
+        }
+        if(data.type==='result'){
+          const result=data.result||{};
+          let added=0,filled=0;
+          for(const group of (result.groups||[])){
+            const b=group.box;
+            if(!b||![b.x,b.y,b.w,b.h].every(Number.isFinite)||b.w<4||b.h<4)continue;
+            const existing=regions.find(r=>{
+              if(!r.box)return false;
+              const x1=Math.max(r.box.x,b.x),y1=Math.max(r.box.y,b.y);
+              const x2=Math.min(r.box.x+r.box.w,b.x+b.w),y2=Math.min(r.box.y+r.box.h,b.y+b.h);
+              const inter=Math.max(0,x2-x1)*Math.max(0,y2-y1);
+              const union=r.box.w*r.box.h+b.w*b.h-inter;
+              return union>0&&inter/union>0.68;
+            });
+            if(existing){
+              if(!existing.original&&group.text){existing.original=group.text;existing.review='自动 OCR 待人工复核';filled++;}
+              continue;
+            }
+            const region=newRegion(b,group.text||'');
+            region.source='auto';
+            region.confidence=Number.isFinite(group.confidence)?Math.round(group.confidence*100):null;
+            region.review=group.text?'自动检测·待人工复核':'检测到气泡·待录入文字';
+            regions.push(region);
+            added++;
+          }
+          const firstAuto=regions.find(r=>r.source==='auto');
+          if(firstAuto)selectedId=firstAuto.id;
+          redrawSource();
+          renderRegionList();
+          setBusy(false);
+          $('progress').value=0;
+          if(added+filled===0){
+            setStatus('模型运行完成，但没有生成新的区域。可调整图片或继续手动框选。气泡候选：'+(result.bubbleCount||0)+'，文字行：'+(result.textLineCount||0)+'。','error');
+          }else{
+            setStatus('智能识别完成：检测到气泡候选 '+(result.bubbleCount||0)+' 个、文字行 '+(result.textLineCount||0)+' 条；新增区域 '+added+' 个，补全已有区域 '+filled+' 个。请人工核对原文和顺序。','ok');
+          }
+        }
+      };
+      visionWorker.onerror=event=>{
+        setBusy(false);
+        setStatus('视觉识别模块启动失败：'+(event.message||'脚本加载错误')+'。','error');
+        try{visionWorker.terminate();}catch{}
+        visionWorker=null;
+      };
+    }
+    const bitmap=await createImageBitmap(baseCanvas);
+    visionWorker.postMessage({type:'detect',bitmap,direction:$('ocrDirection').value},[bitmap]);
+  }catch(error){
+    setBusy(false);
+    setStatus('无法启动智能识别：'+error.message,'error');
+  }
+};
+
 $('addRegionBtn').onclick=()=>{if(!imageLoaded){setStatus('请先导入图片。','error');return;}const r=newRegion({x:baseCanvas.width*.2,y:baseCanvas.height*.2,w:baseCanvas.width*.6,h:baseCanvas.height*.2});regions.push(r);selectedId=r.id;setTool('select');redrawSource();renderRegionList();};
 $('clearRegionsBtn').onclick=()=>{if(confirm('清空全部文字区域和译文？')){regions=[];selectedId=null;redrawSource();renderRegionList();}};
 $('sortBtn').onclick=()=>{regions.sort((a,b)=>{if(!a.box||!b.box)return a.box?-1:b.box?1:0;const rowH=Math.max(12,Math.min(a.box.h,b.box.h)*.45);const rowDiff=Math.round(a.box.y/rowH)-Math.round(b.box.y/rowH);return rowDiff||b.box.x-a.box.x;});redrawSource();renderRegionList();setStatus('已按近似阅读顺序排序，请人工核对分镜。');};
@@ -313,7 +391,7 @@ $('demoBtn').onclick=()=>{const c=document.createElement('canvas');c.width=900;c
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;const b=document.createElement('button');b.textContent='安装漫译 AI';b.id='installBtn';b.className='secondary';b.onclick=async()=>{if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;b.remove();};document.querySelector('header').append(b);});
 if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost')){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
 if('serviceWorker' in navigator && location.protocol==='file:'){$('storageStatus').textContent='当前为本地文件模式；PWA 安装需通过 HTTPS 或 localhost 访问。';}
-window.addEventListener('beforeunload',()=>{if(ocrWorker)ocrWorker.terminate();});
+window.addEventListener('beforeunload',()=>{if(ocrWorker)ocrWorker.terminate();if(visionWorker)visionWorker.terminate();});
 redrawSource();renderRegionList();setTool('box');
 </script>
 </body>
