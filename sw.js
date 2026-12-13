@@ -1,11 +1,11 @@
 'use strict';
-const CACHE='manyi-ai-shell-v0.3A.1';
-const SHELL=['./','./index.html','./manifest.webmanifest','./icon.svg'];
+const CACHE='manyi-ai-shell-v0.3B.0';
+const SHELL=['./','./index.html','./manifest.webmanifest','./icon.svg','./manyi-ai-vision-worker.js'];
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(SHELL)).then(()=>self.skipWaiting()));
 });
 self.addEventListener('activate',event=>{
-  event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim()));
+  event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key!==CACHE&&!key.startsWith('manyi-ai-models-')).map(key=>caches.delete(key)))).then(()=>self.clients.claim()));
 });
 self.addEventListener('fetch',event=>{
   const request=event.request;
