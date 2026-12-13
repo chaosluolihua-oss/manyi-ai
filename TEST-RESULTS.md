@@ -58,3 +58,15 @@
 - 尚未在 Edge 或出境易内置浏览器测试。
 
 结论：V0.3B.0 已完成代码集成和静态语法检查，状态为“待 Mate 80 实机验收”。不得将自动气泡检测或新 OCR 标记为 PASS。
+
+
+## V0.3B.0 最终静态与部署检查（2026-12-13）
+- index.html 内联脚本语法：PASS。
+- manyi-ai-vision-worker.js 语法：PASS。
+- sw.js 语法：PASS。
+- 页面标题版本：V0.3B.0。
+- Service Worker 缓存键：manyi-ai-shell-v0.3B.0-r1。
+- GitHub Pages workflow run：49079274217；build、deploy、report-build-status 均 success。
+- 部署提交：f575a7098ebfd6a51839da0f992480b4ff68ca41。
+
+注意：GitHub Pages 部署成功仅表示静态网站发布成功。没有在 Mate 80 上实际下载/运行 ONNX 模型，也没有取得气泡检测或新 OCR 的实机结果。
