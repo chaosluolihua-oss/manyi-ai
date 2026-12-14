@@ -22,6 +22,7 @@ function loadOpenCVSource(url) {
     let settled = false;
     let poll = null;
     let promiseObserved = false;
+    let readyHooked = false;
     const finish = (error, module) => {
       if (settled) return;
       settled = true;
@@ -59,8 +60,8 @@ function loadOpenCVSource(url) {
         finish(null, candidate);
         return;
       }
-      if (candidate && typeof candidate === 'object' && !candidate.__manyiReadyHooked) {
-        candidate.__manyiReadyHooked = true;
+      if (candidate && typeof candidate === 'object' && !readyHooked) {
+        readyHooked = true;
         const oldReady = candidate.onRuntimeInitialized;
         candidate.onRuntimeInitialized = () => {
           try {
