@@ -1,8 +1,8 @@
-# 漫译 AI V0.3B.3
+# 漫译 AI V0.3B.4
 
-任务编号：MY-ARCH-002  
+任务编号：MY-DEV-OCR-002  
 开发部门：01 开发部  
-版本状态：V0.3B.2 OCR 检测框精度优化候选版，等待 Mate 80 实机复测
+版本状态：V0.3B.4 背景修复 Worker 候选版，等待 Mate 80 实机复测
 
 ## 当前功能
 
@@ -16,6 +16,7 @@
 - V0.3B.2：文字检测框按 DB unclip_ratio=1.4 做矩形外扩近似，识别输入宽度上限提高至 4096 px。
 - 原文、直译、润色稿人工校对。
 - DeepSeek 两阶段文本翻译（仅用户主动确认后发送文字）。
+- V0.3B.4：OpenCV.js 加载、WASM 初始化和 Telea inpaint 在独立 Web Worker 中执行；页面提供进度提示和取消操作，避免背景修复阻塞页面主线程。
 - OpenCV.js Telea inpaint 背景修复。
 - Canvas 中文嵌图、自动换行、字号适配、PNG 导出。
 - IndexedDB 本机项目保存与恢复。
@@ -70,6 +71,7 @@
 
 - `index.html`：应用本体和交互。
 - `manyi-ai-vision-worker.js`：BubblePop 与 PP-OCRv6-Manga 本机推理。
+- `manyi-ai-opencv-worker.js`：OpenCV 背景修复独立 Worker。
 - `manifest.webmanifest`：PWA 安装信息。
 - `sw.js`：应用外壳缓存。
 - `CHANGELOG.md`：版本记录。
