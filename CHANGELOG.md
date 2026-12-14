@@ -138,6 +138,6 @@
 - 更新 Service Worker 外壳缓存键至 `manyi-ai-shell-v0.3B.4-r1`，预缓存新增 Worker；保留 PP-OCRv6 模型缓存，不主动清理 IndexedDB。
 - 校对 JSON 导出版本更新为 `0.3B.4`。
 
-验收边界：本轮代码集成不等于 Mate 80 真机通过。仍需验证页面在 OpenCV 下载/初始化和 inpaint 计算期间可滑动、取消有效、背景修复结果正确、PNG 导出及 IndexedDB 恢复正常。
+静态检查：index.html 内联脚本、OpenCV Worker、视觉 Worker 和 sw.js 均通过 V8 语法解析；静态结构确认 OpenCV 加载与 inpaint 不再位于 index.html 主线程。\n\n验收边界：本轮代码集成不等于 Mate 80 真机通过。仍需验证页面在 OpenCV 下载/初始化和 inpaint 计算期间可滑动、取消有效、背景修复结果正确、PNG 导出及 IndexedDB 恢复正常。
 
 回退依据：V0.3B.3 基线提交 `0e23a54cc908c0913f5bbd1e91149830b6109524`；基线 `index.html` blob SHA `6e72aa4fe29294dd4c487671582c5699aa4e9945`；`sw.js` blob SHA `a9484eb7818f31bf4829fb05d42d89dd6a57ac13`。Git 历史保留。
