@@ -38,3 +38,9 @@ Node 24 在本目录执行 node test.mjs，抽取页面控制逻辑、移除 UI 
 01 → 06、03，主账待同步。手机截图确认 MY-OVERLAY-001-SDK-CHECK 已保存，构建次数为 0。配置页显示通用 Git、manyi-ai、test/overlay-native-n1、Shell、x86 默认资源池 DEFAULT。沿用现有任务，无需重建或授予 GitHub 全仓库读写权限。
 
 下一步核实套餐剩余构建时长与超额规则，确认无付费风险后执行一次。保存后的命令内容、实际拉取和 SDK 版本待日志核验。未编译或签名。
+
+## N1 · 2026-12-15 · 云端 Shell 实测
+
+01 → 03、06，主账待同步。构建 #20261215.2 检出 test/overlay-native-n1 的 815813ee，执行 `sh native-probe/sdk-check.sh` 成功。日志第 65–71 行显示 Linux-x86_64，java、node、ohpm、hvigorw 及 SDK_CHECK 均为 NOT_DETECTED。确认通用 Git 拉取与脚本执行可用。只覆盖当前 Shell 的已知路径，未验证 API 20+，无 HAP、签名或真机结果。实际计费待核实。
+
+保留任务，不重复执行。下一步只查看当前区域 HarmonyOS 构建工具版本，不保存改动。若仍只有官方文档所列 API 9/12，则继续核实官方 Linux 命令行工具私有加载条件。
