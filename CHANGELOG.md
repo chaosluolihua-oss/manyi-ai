@@ -124,3 +124,20 @@
 验收边界：代码静态语法检查通过后，仍需 Mate 80 在实际网络环境验证至少一个 OpenCV 下载源成功、inpaint 调用成功、图片背景修复后再嵌图。暂不宣称真机修复 PASS。
 
 回退依据：本次功能修改前 `index.html` blob SHA `e6e3ff526a3edf3e83db99995289ee6d2b61ad8a`；变更前软件版本 V0.3B.2；Git 历史保留。
+
+
+## V0.3B.4 — 2026-12-14（MY-DEV-OCR-002 背景修复主线程阻塞修复候选版）
+
+用户 Mate 80 实测反馈：点击「执行背景修复」后，页面在 OpenCV 下载/初始化期间无法滑动，导致整页失去响应。
+
+本轮调整：
+- 新增独立 `manyi-ai-opencv-worker.js`，将 OpenCV 脚本加载、WASM 初始化、图像转换和 Telea inpaint 移出页面主线程。
+- 主页面通过 `createImageBitmap` 将原图和擦字蒙版传入 Worker；Worker 使用 OffscreenCanvas 读取图像，处理结果以像素数据返回。
+- 增加后台进度提示和「取消背景修复」按钮；取消时终止 Worker，不修改原图或擦字蒙版。
+- 保留 V0.3B.3 的三个 OpenCV 下载来源和原有 Telea 算法参数。
+- 更新 Service Worker 外壳缓存键至 `manyi-ai-shell-v0.3B.4-r1`，预缓存新增 Worker；保留 PP-OCRv6 模型缓存，不主动清理 IndexedDB。
+- 校对 JSON 导出版本更新为 `0.3B.4`。
+
+静态检查：index.html 内联脚本、OpenCV Worker、视觉 Worker 和 sw.js 均通过 V8 语法解析；静态结构确认 OpenCV 加载与 inpaint 不再位于 index.html 主线程。\n\n验收边界：本轮代码集成不等于 Mate 80 真机通过。仍需验证页面在 OpenCV 下载/初始化和 inpaint 计算期间可滑动、取消有效、背景修复结果正确、PNG 导出及 IndexedDB 恢复正常。
+
+回退依据：V0.3B.3 基线提交 `0e23a54cc908c0913f5bbd1e91149830b6109524`；基线 `index.html` blob SHA `6e72aa4fe29294dd4c487671582c5699aa4e9945`；`sw.js` blob SHA `a9484eb7818f31bf4829fb05d42d89dd6a57ac13`。Git 历史保留。

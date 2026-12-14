@@ -1,7 +1,7 @@
 # 漫译 AI 测试记录
 
-日期：2026-12-13  
-当前代码版本：V0.3A.1（待实机复测）
+日期：2026-12-14  
+当前代码版本：V0.3B.4（候选版，待 Mate 80 实机复测）
 
 ## V0.3A.0 已通过
 - Mate 80 浏览器可打开 GitHub Pages。
@@ -129,3 +129,18 @@
 - GitHub Pages 部署：待核查。
 - Mate 80 / Edge 后台修复：待实机验证；下载源可用性和网络耗时尚未经真机确认。
 - 数据安全：不主动清理原图、擦字标记、项目数据库或翻译结果。
+
+
+## MY-DEV-OCR-002 / V0.3B.4 OpenCV 主线程阻塞修复（2026-12-14）
+- V0.3B.3 源码复核：OpenCV 通过页面动态插入 script 加载；`cv.inpaint` 在页面主线程同步执行。
+- 新增 `manyi-ai-opencv-worker.js`：将 OpenCV 加载、WASM 初始化、OffscreenCanvas 图像读取和 Telea inpaint 移入独立 Worker。
+- 页面通过 ImageBitmap 传入原图与蒙版，Worker 返回处理后的 RGBA 像素；不向 OpenCV CDN 上传漫画图片。
+- 新增后台进度提示和取消按钮；取消时终止 Worker。
+- Service Worker 已将新增 Worker 纳入外壳预缓存，并更新缓存键；不清除 IndexedDB 和视觉模型缓存。
+- `index.html` 内联脚本、`manyi-ai-opencv-worker.js`、`manyi-ai-vision-worker.js`、`sw.js` 的 V8 语法解析：PASS。
+- 静态结构检查：页面不再包含 OpenCV 动态脚本加载或 `cv.inpaint` 调用；新 Worker 已加入 Service Worker 外壳预缓存；导出 JSON 和页面版本标识均为 0.3B.4。
+- GitHub Pages 部署：待执行。
+- Mate 80 页面滑动、取消、OpenCV 初始化、背景修复效果、嵌图和 PNG 导出：待实机验收。
+- IndexedDB 恢复回归：待实机验收。
+
+结论：当前为 V0.3B.4 修复候选版。未取得 Mate 80 真机证据前，不得标记主线程卡死问题已 PASS。
