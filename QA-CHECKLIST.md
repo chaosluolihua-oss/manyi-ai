@@ -121,3 +121,16 @@
 - [ ] 失败时记录在哪一阶段、哪一来源超时。
 - [ ] 对照原图验证擦字效果，边框不损坏。
 - [ ] 中文嵌图与 PNG 下载完成验收。
+
+
+## V0.3B.7 OpenCV 修复（2026-12-14）
+- [x] 固定 OpenCV 包同站托管：vendor/opencv.js（10,378,215 字节）。
+- [x] 发现自返回 thenable 的 `await cv` 无限解析问题并纠正。
+- [x] Node 真实 OpenCV WebAssembly + inpaint：PASS（49196541489）。
+- [x] Chromium + 独立 Worker 的真实 inpaint：PASS（49196547812）。
+- [x] GitHub Pages V0.3B.7：部署成功（49196551365）。
+- [ ] Mate 80 进入页面并确认版本 V0.3B.7。
+- [ ] 只对单个白色气泡做 OpenCV 擦字并确认日文消除。
+- [ ] 检查边框、人物线稿是否完整。
+- [ ] 中文嵌图预览与 PNG 下载。
+- [ ] 重新打开后 IndexedDB 项目正常恢复。
