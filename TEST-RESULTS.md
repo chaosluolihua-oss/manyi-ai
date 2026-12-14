@@ -157,3 +157,13 @@
 - Github Actions 已把固定 OpenCV.js 版本（10,378,215 字节）放入 `vendor/opencv.js`。下载/文件检查工作流已成功，SHA-256 记录于 `vendor/opencv.js.sha256`。
 - JS 静态语法：index.html、OpenCV Worker、SW：PASS。
 - OpenCV 真机运行、漫画擦字质量和导出：待 Mate 80 验证。
+
+
+## V0.3B.7 真实运算测试结果（2026-12-14）
+- 根因：旧 OpenCV.js Emscripten Module.then 返回自身。V0.3B.6 使用 `await cv` 导致 Promise thenable 自解析，Node 90 秒与 Chromium 65 秒均超时。
+- V0.3B.7 Worker 改为 `cv.then(callback)`，回调只调用 `resolve()` 而不返回 Module。
+- GitHub Actions：Node 加载同站发行包并执行 Telea `inpaint`，PASS。Run 49196541489。
+- GitHub Actions：真实 headless Chromium + Worker `importScripts('./vendor/opencv.js')`，加载后实际完成黑点修复，PASS。Run 49196547812。
+- GitHub Pages 部署：run 49196551365 SUCCESS，包含 V0.3B.7。
+- Mate 80 Edge / 出境易实机：待核实；不得把浏览器 CI 通过冒充用户端通过。
+- 原始图片、蒙版、文字记录和 IndexedDB 结构未修改。
