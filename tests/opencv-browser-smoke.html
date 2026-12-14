@@ -1,33 +1,51 @@
-<!doctype html>
-<html lang="en"><meta charset="utf-8">
-<title>OpenCV browser worker smoke</title>
+<!doctype html><html lang="en"><meta charset="utf-8">
+<title>OpenCV Worker manual and smart balloon smoke</title>
 <p id="result">START</p><p id="stage"></p>
 <script>
 const result=document.getElementById('result'),stage=document.getElementById('stage');
-let done=false;
-const fail=(msg)=>{if(done)return;done=true;result.textContent='FAIL:'+msg;};
-const pass=()=>{if(done)return;done=true;result.textContent='PASS';};
+let done=false,step=0,worker;
+const fail=m=>{if(done)return;done=true;result.textContent='FAIL:'+m;worker?.terminate();};
+const pass=()=>{if(done)return;done=true;result.textContent='PASS';worker?.terminate();};
 setTimeout(()=>fail('timeout'),65000);
-let worker;
+const manual=()=>{
+ const w=32,h=32,n=w*h,source=new Uint8ClampedArray(n*4),mask=new Uint8ClampedArray(n*4);
+ for(let p=0;p<n;p++){source.set([255,255,255,255],p*4);mask.set([0,0,0,255],p*4);}
+ source.set([0,0,0,255],(16*w+16)*4);
+ mask.set([255,255,255,255],(16*w+16)*4);
+ worker.postMessage({type:'process',mode:'manual',width:w,height:h,sourceBuffer:source.buffer,maskBuffer:mask.buffer},[source.buffer,mask.buffer]);
+};
+const smart=()=>{
+ const w=100,h=100,n=w*h,source=new Uint8ClampedArray(n*4),mask=new Uint8ClampedArray(n*4);
+ for(let p=0;p<n;p++){source.set([255,255,255,255],p*4);mask.set([0,0,0,255],p*4);}
+ const ink=(x,y)=>source.set([0,0,0,255],(y*w+x)*4);
+ for(let x=17;x<=82;x++){ink(x,15);ink(x,85);}
+ for(let y=15;y<=85;y++){ink(17,y);ink(82,y);}
+ for(let y=40;y<46;y++)for(let x=42;x<45;x++)ink(x,y);
+ for(let y=52;y<58;y++)for(let x=52;x<55;x++)ink(x,y);
+ for(let x=0;x<w;x++)ink(x,92);
+ worker.postMessage({type:'process',mode:'auto',boxes:[{x:13,y:12,w:75,h:77}],width:w,height:h,sourceBuffer:source.buffer,maskBuffer:mask.buffer},[source.buffer,mask.buffer]);
+};
 try{
- worker=new Worker('../manyi-ai-inpaint-worker.js?v=0.3B.7');
+ worker=new Worker('../manyi-ai-inpaint-worker.js?v=0.3B.8');
  worker.onerror=()=>fail('worker_error');
  worker.onmessage=e=>{
    const d=e.data||{};
    if(d.type==='stage'){stage.textContent=d.stage;return;}
    if(d.type==='error'){fail(d.message);return;}
-   if(d.type==='ready'){
-     const w=32,h=32,n=w*h,source=new Uint8ClampedArray(n*4),mask=new Uint8ClampedArray(n*4);
-     for(let p=0;p<n;p++){source.set([255,255,255,255],p*4);mask.set([0,0,0,255],p*4);}
-     source.set([0,0,0,255],(16*w+16)*4);
-     mask.set([255,255,255,255],(16*w+16)*4);
-     worker.postMessage({type:'process',width:w,height:h,sourceBuffer:source.buffer,maskBuffer:mask.buffer},[source.buffer,mask.buffer]);
-   }
+   if(d.type==='ready'){manual();return;}
    if(d.type==='result'){
-     const pixels=new Uint8ClampedArray(d.buffer),p=(16*d.width+16)*4;
-     if(d.width===32&&d.height===32&&pixels[p]>150)pass();
-     else fail('inpaint_result_invalid:'+pixels[p]);
-     worker.terminate();
+     const pixels=new Uint8ClampedArray(d.buffer);
+     if(step===0){
+       if(d.width!==32||d.height!==32||pixels[(16*32+16)*4]<=150){fail('manual_inpaint_invalid');return;}
+       step=1;smart();return;
+     }
+     if(step===1){
+       const get=(x,y)=>pixels[(y*100+x)*4];
+       if(d.width!==100||get(43,42)<=160||get(53,54)<=160||get(17,40)>=60||get(30,92)>=60||!d.maskPixels||d.boxesUsed!==1){
+         fail('smart_inpaint_invalid:'+JSON.stringify({textA:get(43,42),textB:get(53,54),border:get(17,40),panel:get(30,92),maskPixels:d.maskPixels,boxesUsed:d.boxesUsed}));return;
+       }
+       pass();
+     }
    }
  };
  worker.postMessage({type:'init',source:'./vendor/opencv.js'});

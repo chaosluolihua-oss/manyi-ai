@@ -36,18 +36,32 @@ self.onmessage=async event=>{
     const mat=(...args)=>{const m=new cv.Mat(...args);mats.push(m);return m;};
     try{
       const w=d.width,h=d.height;
-      if(!cv||w<1||h<1||w*h>12000000||d.sourceBuffer.byteLength!==w*h*4||d.maskBuffer.byteLength!==w*h*4)throw Error('图像尺寸或数据错误');
-      const rgba=mat(h,w,cv.CV_8UC4),mask=mat(h,w,cv.CV_8UC4);
-      rgba.data.set(new Uint8Array(d.sourceBuffer));
-      mask.data.set(new Uint8Array(d.maskBuffer));
-      const rgb=mat(),gray=mat(),binary=mat(),dst=mat(),out=mat();
+      if(!cv||w<1||h<1||w*h>12000000||!d.sourceBuffer||d.sourceBuffer.byteLength!==w*h*4)throw Error('图像尺寸或数据错误');
+      const sourceBytes=new Uint8Array(d.sourceBuffer);
+      let safeMask,meta={boxesUsed:0,pixels:0};
+      if(d.mode==='auto'){
+        if(typeof self.manyiBuildAutoTextMask!=='function')importScripts('./manyi-ai-text-mask.js?v=0.3B.8');
+        meta=self.manyiBuildAutoTextMask(sourceBytes,w,h,d.boxes||[]);
+        safeMask=meta.mask;
+      }else{
+        if(!d.maskBuffer||d.maskBuffer.byteLength!==w*h*4)throw Error('手工擦字蒙版缺失');
+        const strokes=new Uint8Array(d.maskBuffer);
+        safeMask=new Uint8Array(w*h);
+        let count=0;
+        for(let k=0;k<w*h;k++)if(strokes[k*4]>64){safeMask[k]=255;count++;}
+        if(!count)throw Error('请先涂抹原文，或使用「按气泡框智能擦字」。');
+        if(count>w*h*.12)throw Error('红色涂抹范围过大，拒绝擦除漫画线稿。请使用「按气泡框智能擦字」。');
+        meta={boxesUsed:0,pixels:count};
+      }
+      const rgba=mat(h,w,cv.CV_8UC4),binary=mat(h,w,cv.CV_8UC1);
+      rgba.data.set(sourceBytes);
+      binary.data.set(safeMask);
+      const rgb=mat(),dst=mat(),out=mat();
       cv.cvtColor(rgba,rgb,cv.COLOR_RGBA2RGB);
-      cv.cvtColor(mask,gray,cv.COLOR_RGBA2GRAY);
-      cv.threshold(gray,binary,10,255,cv.THRESH_BINARY);
-      cv.inpaint(rgb,binary,dst,3,cv.INPAINT_TELEA);
+      cv.inpaint(rgb,binary,dst,2,cv.INPAINT_TELEA);
       cv.cvtColor(dst,out,cv.COLOR_RGB2RGBA);
       const bytes=new Uint8ClampedArray(out.data);
-      self.postMessage({type:'result',width:w,height:h,buffer:bytes.buffer},[bytes.buffer]);
+      self.postMessage({type:'result',width:w,height:h,buffer:bytes.buffer,boxesUsed:meta.boxesUsed,maskPixels:meta.pixels},[bytes.buffer]);
     }catch(e){self.postMessage({type:'error',message:'修复失败：'+(e?.message||String(e))});}
     finally{for(const m of mats){try{m.delete();}catch(_e){}}}
   }
