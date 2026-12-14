@@ -80,3 +80,14 @@ V0.3B.3 新增三个依次尝试的下载来源：
 - 开发决定：优先修复完整 OpenCV，利用现有 Github Pages 自有域名托管固定版 `vendor/opencv.js`（约 10 MB），通过 Github Actions 无付费下载归档。
 - 运行顺序改为：同源本站 OpenCV → 三条备用 CDN；显示加载、WASM 初始化、图像修复的不同状态，便于定位下一轮实机问题。
 - 版本：V0.3B.6；提交及部署依据以 GitHub 历史/Actions 记录为准。03 测试部仍需 Mate 80 复核，06 总管区同步主账但不得虚报完成。
+
+
+## 10. V0.3B.7 CI 实测确认（2026-12-14）
+- 发现关键程序缺陷：旧 Emscripten OpenCV.js 为自返回 thenable，`await cv` 或 `resolve(cv)` 造成初始化阶段一直无结果。
+- 纠正为 `cv.then(value=>{ instance=value; resolve(); })`，不把 self-resolving Module 交给 Promise。
+- 静态语法与 mock thenable 初始化通过。
+- Node GitHub Actions 真实 `cv.inpaint` PASS：run 49196541489。
+- headless Chromium Web Worker 真正执行 `cv.inpaint` PASS：run 49196547812。
+- GitHub Pages V0.3B.7 部署 PASS：run 49196551365。
+- 仍待 03 测试检修部/用户华为 Mate 80 实机验收。不得标记整项故障已结案。
+- 06 总管区据此更新统一 PROJECT_MASTER，继续保持同一 MY-DEV-OCR-001 编号。
