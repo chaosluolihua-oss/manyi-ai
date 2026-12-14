@@ -2,7 +2,7 @@ name: Test OpenCV in headless browser
 on:
   push:
     branches: [main]
-    paths: [.github/workflows/opencv-browser-test.yml]
+    paths: [.github/workflows/opencv-browser-test.yml, manyi-ai-inpaint-worker.js]
   workflow_dispatch:
 permissions:
   contents: read
