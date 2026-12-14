@@ -467,15 +467,22 @@ async function repairBackground(){
   let sourceBitmap=null,maskBitmap=null;
   try{
     setStatus('正在准备后台背景修复…');
-    [sourceBitmap,maskBitmap]=await Promise.all([createImageBitmap(baseCanvas),createImageBitmap(maskCanvas)]);
+    sourceBitmap=await createImageBitmap(baseCanvas);
+    maskBitmap=await createImageBitmap(maskCanvas);
     const id=++opencvRequestId;
     let resolvePending,rejectPending;
     const resultPromise=new Promise((resolve,reject)=>{resolvePending=resolve;rejectPending=reject;});
     opencvPending={id,resolve:resolvePending,reject:rejectPending};
     updateCancelInpaintButton();
     const worker=ensureOpenCVWorker();
-    worker.postMessage({type:'repair',id,sourceBitmap,maskBitmap},[sourceBitmap,maskBitmap]);
-    sourceBitmap=null;maskBitmap=null;
+    try{
+      worker.postMessage({type:'repair',id,sourceBitmap,maskBitmap},[sourceBitmap,maskBitmap]);
+      sourceBitmap=null;maskBitmap=null;
+    }catch(error){
+      opencvPending=null;
+      updateCancelInpaintButton();
+      throw error;
+    }
     await resultPromise;
     setStatus('背景修复完成。复杂线稿区域可能仍有瑕疵，请检查预览。','ok');
   }catch(error){
