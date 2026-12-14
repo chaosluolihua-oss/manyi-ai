@@ -38,7 +38,9 @@ async function check(){
   const label=el('ready');
   try{
     if(!isSecureContext||!navigator.serviceWorker)throw Error();
-    if(navigator.serviceWorker.controller&&!isolated()){
+    const current=navigator.serviceWorker.controller?.scriptURL;
+    const parent=new URL('../sw.js',base).href;
+    if(current&&!isolated()&&current!==parent){
       label.textContent='检测到其他应用接管，请改用独立测试站点。';return;
     }
     const verify=async()=>{
