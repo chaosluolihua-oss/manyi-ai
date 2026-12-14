@@ -29,16 +29,26 @@ jobs:
             echo 'No local browser binary available.'
             exit 2
           fi
-          timeout 120s "$browser" --headless --no-sandbox --disable-gpu --disable-dev-shm-usage \
-            --virtual-time-budget=85000 --dump-dom \
-            http://127.0.0.1:8765/tests/opencv-browser-smoke.html \
-            >/tmp/opencv_browser_result.html 2>/tmp/opencv_browser_stderr.log || true
-          grep -o '<p id="result">[^<]*' /tmp/opencv_browser_result.html || true
-          grep -o '<p id="stage">[^<]*' /tmp/opencv_browser_result.html || true
-          if grep -q '<p id="result">PASS</p>' /tmp/opencv_browser_result.html; then
-            echo 'PASS: browser Worker loaded OpenCV and Telea inpaint succeeded.'
-          else
-            tail -c 2500 /tmp/opencv_browser_stderr.log || true
-            tail -c 2000 /tmp/opencv_browser_result.html || true
-            exit 1
-          fi
+          npm install --no-save --silent playwright-core@1.55.1
+          export CHROME_BIN="$browser"
+          timeout 150s node - <<'NODE'
+          (async()=>{
+            const {chromium}=require('playwright-core');
+            const browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_BIN,args:['--no-sandbox','--disable-dev-shm-usage']});
+            const page=await browser.newPage();
+            page.on('console',msg=>console.log('BROWSER CONSOLE:',msg.type(),msg.text()));
+            page.on('pageerror',err=>console.log('BROWSER PAGE ERROR:',err.message));
+            page.on('requestfailed',req=>console.log('BROWSER REQUEST FAILED:',req.url(),req.failure()?.errorText));
+            try{
+              await page.goto('http://127.0.0.1:8765/tests/opencv-browser-smoke.html');
+              await page.waitForFunction(()=>{
+                const value=document.getElementById('result')?.textContent||'';
+                return value!=='START';
+              },null,{timeout:100000});
+              const status=await page.locator('#result').textContent();
+              const stage=await page.locator('#stage').textContent();
+              console.log('REAL-TIME WORKER TEST:',status,'stage:',stage);
+              if(status!=='PASS')throw new Error('Browser OpenCV inpaint failed: '+status);
+            }finally{await browser.close();}
+          })().catch(e=>{console.error(e);process.exit(1)});
+          NODE
