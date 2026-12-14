@@ -1,0 +1,44 @@
+name: Test OpenCV in headless browser
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/opencv-browser-test.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify self-hosted OpenCV worker in Chromium
+        shell: bash
+        run: |
+          set -euo pipefail
+          sha256sum -c vendor/opencv.js.sha256
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/opencv_server.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" || true' EXIT
+          for i in {1..20}; do
+            if curl -fsS http://127.0.0.1:8765/tests/opencv-browser-smoke.html >/dev/null; then break; fi
+            sleep 1
+          done
+          browser=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium || true)
+          if [[ -z "$browser" ]]; then
+            echo 'No local browser binary available.'
+            exit 2
+          fi
+          timeout 120s "$browser" --headless --no-sandbox --disable-gpu --disable-dev-shm-usage \
+            --virtual-time-budget=85000 --dump-dom \
+            http://127.0.0.1:8765/tests/opencv-browser-smoke.html \
+            >/tmp/opencv_browser_result.html 2>/tmp/opencv_browser_stderr.log || true
+          grep -o '<p id="result">[^<]*' /tmp/opencv_browser_result.html || true
+          grep -o '<p id="stage">[^<]*' /tmp/opencv_browser_result.html || true
+          if grep -q '<p id="result">PASS</p>' /tmp/opencv_browser_result.html; then
+            echo 'PASS: browser Worker loaded OpenCV and Telea inpaint succeeded.'
+          else
+            tail -c 2500 /tmp/opencv_browser_stderr.log || true
+            tail -c 2000 /tmp/opencv_browser_result.html || true
+            exit 1
+          fi
