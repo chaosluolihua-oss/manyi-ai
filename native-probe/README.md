@@ -58,3 +58,11 @@ Node 24 在本目录执行 node test.mjs，抽取页面控制逻辑、移除 UI 
 R2 沿用原命令，增加工具相邻目录、常用 SDK 变量、版本目录及 uni-package.json 检查。不打印路径或凭据，不下载、不签名。模拟 hvigorw 相邻目录、首选路径失效后备用变量两项通过，非真实 SDK 编译。回退可恢复 f653a74b 的脚本。
 
 下一步在有免费额度的前提下运行一次原任务，查看 HarmonyOS 步骤中的 PROBE=N1-R2 和全部 SDK_CHECK 行。CANDIDATE_ONLY 仍需实际编译验证。若未检测到，先核对镜像提供的路径信息，不重复执行同一版。未改变正式版及 ArkTS 页面。
+
+## N1 · 2026-12-15 · SDK 声明已定位，待无签名编译
+
+01 → 03、06，主账待同步。手机日志显示 PROBE=N1-R2、SOURCE=hvigorw、API=20、BALL=True、SDK_CHECK=CANDIDATE_ONLY，Java、Node、ohpm、hvigorw 均 FOUND。SDK 声明初筛通过。保留 R2，不重复执行。本轮未定位到可直接使用的已有完整工程，不覆盖历史工程。
+
+现有 CodeArts 任务保持 test/overlay-native-n1 和 HarmonyOS-6.0.0-API20。普通 Shell 仍跳过。仅把 HarmonyOS 构建命令改为 `sh native-probe/build.sh`，在免费额度内执行一次。脚本 795b5a28 在临时目录生成最小 Stage 构建配置，原样复制 Index.ets，使用已有 USE_FLOAT_BALL 权限片段。临时包名 com.manyi.overlayprobe 仅用于编译检查。Hvigor 可能拉取工具依赖，不配置签名，不读屏、不调用翻译服务。任务退出清理临时工程及产物，不分发 HAP。
+
+本地仅模拟 Hvigor，检查临时配置、页面复用、模拟成功、错误 API 拒绝、失败退出与清理。待云端实际验证。成功应看到 N1_BUILD=UNSIGNED_HAP_OK API=20，表明找到单个未签名 HAP，包名、目标 API 和非空 Ark 字节码通过检查。失败先定位首条错误，不盲目重跑。签名、受限授权、安装及真机点击均未验证。回退只需恢复原命令 `sh native-probe/sdk-check.sh`，无需执行。
