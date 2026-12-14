@@ -1,5 +1,5 @@
 'use strict';
-const CACHE='manyi-ai-shell-v0.3B.10-rc1';
+const CACHE='manyi-ai-shell-v0.3B.10-rc2';
 const SHELL=['./','./index.html','./manifest.webmanifest','./icon.svg',
   './manyi-ai-vision-worker.js','./manyi-ai-inpaint-worker.js?v=0.3B.8',
   './manyi-ai-text-mask.js?v=0.3B.8','./manyi-ai-white-erase-worker.js?v=0.3B.5'];

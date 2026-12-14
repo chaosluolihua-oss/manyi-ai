@@ -1,0 +1,11 @@
+name = "manyi-translation"
+main = "worker.mjs"
+compatibility_date = "2025-06-01"
+[observability]
+enabled = false
+[[durable_objects.bindings]]
+name = "LIMIT"
+class_name = "Budget"
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Budget"]
