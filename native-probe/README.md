@@ -9,3 +9,11 @@ Node 24 在本目录执行 node test.mjs，抽取页面控制逻辑、移除 UI 
 下一步仅做调试构建和签名条件检查。真机验收时启动后切到其他应用点一次，返回核对计数 1，停止后确认球消失。失败记录阶段与错误码，不循环申请。回退弃用验证分支即可。
 
 [华为闪控球接口](https://developer.huawei.com/consumer/cn/doc/harmonyos-references/js-apis-floatingball/)
+## N1 补充核查 · 2026-12-14 · 01 → 06、03
+
+复用跨区历史记录：12 月 11 日华为个人开发者认证、漫译 AI APP ID 创建成功，CodeArts 零元开通，记录为 31 天套餐。12 月 12 日最后反馈工作台暂无项目。以上未实时登录复核，不重复注册。V0.3A.1 / A.2 有历史源码生成记录，当前未定位可复用完整工程，勿据此重建。
+
+- [标准构建](https://support.huaweicloud.com/usermanual-codeci/codeci_ug_0115.html)仅列 API 9、12，最低 8 GB 内存。无法直接编译 [API 20 闪控球](https://developer.huawei.com/consumer/cn/doc/HarmonyOS-Guides/floatingball-guide)。N1 无需等截屏能力。未见 N1 提交对应的云端编译结果。
+- [命令行工具](https://developer.huawei.com/consumer/cn/doc/HarmonyOS-Guides/ide-command-line-building-app/)可作为 Linux 候选。先确认现有执行机能否使用官方 API 20+ SDK、Hvigor、ohpm 及配套 JDK 和 Node，核对额度与网络。现有套餐能否使用待核实。[自定义镜像](https://support.huaweicloud.com/usermanual-codeci/codeci_ug_00142.html)所述路径要求公开 SWR 镜像，未验证 SDK 再分发许可，不采用公开打包，严禁包含签名资料。
+- [签名条件](https://developer.huawei.com/consumer/cn/doc/app/agc-help-cert-faq-0000002329508280/)待核实：对应包名、调试证书及配套私钥、Mate 80 设备登记、匹配的调试 Profile 与 USE_FLOAT_BALL 受限权限、无电脑安装通道。只登记有无，禁止提交凭据或设备标识。
+- 当前阻塞在可用 SDK 与工程定位。下一项只核对现有执行机的工具版本及额度，不用真实密钥。未触发构建、未签名、未采购，未改主线。主账待同步。
