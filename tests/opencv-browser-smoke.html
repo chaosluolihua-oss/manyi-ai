@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<title>OpenCV browser worker smoke</title>
+<p id="result">START</p><p id="stage"></p>
+<script>
+const result=document.getElementById('result'),stage=document.getElementById('stage');
+let done=false;
+const fail=(msg)=>{if(done)return;done=true;result.textContent='FAIL:'+msg;};
+const pass=()=>{if(done)return;done=true;result.textContent='PASS';};
+setTimeout(()=>fail('timeout'),65000);
+let worker;
+try{
+ worker=new Worker('../manyi-ai-inpaint-worker.js?v=0.3B.6');
+ worker.onerror=()=>fail('worker_error');
+ worker.onmessage=e=>{
+   const d=e.data||{};
+   if(d.type==='stage'){stage.textContent=d.stage;return;}
+   if(d.type==='error'){fail(d.message);return;}
+   if(d.type==='ready'){
+     const w=32,h=32,n=w*h,source=new Uint8ClampedArray(n*4),mask=new Uint8ClampedArray(n*4);
+     for(let p=0;p<n;p++){source.set([255,255,255,255],p*4);mask.set([0,0,0,255],p*4);}
+     source.set([0,0,0,255],(16*w+16)*4);
+     mask.set([255,255,255,255],(16*w+16)*4);
+     worker.postMessage({type:'process',width:w,height:h,sourceBuffer:source.buffer,maskBuffer:mask.buffer},[source.buffer,mask.buffer]);
+   }
+   if(d.type==='result'){
+     const pixels=new Uint8ClampedArray(d.buffer),p=(16*d.width+16)*4;
+     if(d.width===32&&d.height===32&&pixels[p]>150)pass();
+     else fail('inpaint_result_invalid:'+pixels[p]);
+     worker.terminate();
+   }
+ };
+ worker.postMessage({type:'init',source:'./vendor/opencv.js'});
+}catch(e){fail(e.message);}
+</script></html>
