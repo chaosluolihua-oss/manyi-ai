@@ -154,3 +154,12 @@ Mate 80 实测 V0.3B.4 后，三个 OpenCV Worker 下载源均提示后台加载
 - 说明：这不是通用图像修复算法，复杂背景、人物线稿、气泡边框不支持。当前用户五个大红色蒙版预计会被安全校验拦截；应先小范围测试一个白底气泡，避免误擦。
 - **Mate 80 真机擦字效果仍待验证，不得标记整体功能 PASS。**
 - 回退基线 V0.3B.4：Git 提交 `7d795e6867ca6277c7bfa8a21021a490cdf0253d`。
+
+## V0.3B.6 — 2026-12-14 / MY-DEV-OCR-001 同站 OpenCV 加载
+- 通过既有 GitHub Actions 将 `@techstark/opencv-js@4.10.0-release.1` 约 10 MB 的发行包固定写入当前 GitHub Pages 仓库 `vendor/opencv.js`，并登记 SHA-256。
+- 运行时优先通过相对路径 `./vendor/opencv.js` 从本站加载；三个第三方地址作为后备，不再是首次必经。
+- Worker 向 UI 报告脚本下载/解析、WASM 初始化、图像处理阶段；每个超时对应阶段诊断，避免将所有超时误判为下载失败。
+- 本站源最大 90 秒，备用来源每源 45 秒；始终保留取消按钮。
+- 不修改 OCR、DeepSeek 翻译、原始图像、擦字蒙版、IndexedDB 结构，不产生付费服务。
+- JavaScript 静态语法通过，GitHub Actions 固定包下载与 Node --check 完成；Mate 80 真机未验收。
+- 回退目标 V0.3B.5，原版本提交 `591afa4bbf344f9b2ea47b0cf03dfac808ddce35`。

@@ -7,7 +7,7 @@
 <meta name="description" content="漫译 AI：手机端漫画日文 OCR、DeepSeek 翻译、擦字修复与中文嵌图。">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
-<title>漫译 AI V0.3B.5</title>
+<title>漫译 AI V0.3B.6</title>
 <style>
 :root{font-family:system-ui,-apple-system,"Noto Sans CJK SC","Microsoft YaHei",sans-serif;color:#182b38;background:#eef2f4;color-scheme:light;--ink:#182b38;--muted:#586d78;--bg:#eef2f4;--card:#fff;--line:#d5dfe4;--accent:#17665e;--accent2:#e5f2ef;--danger:#a33c35;--warn:#805313;--shadow:0 2px 12px #1d384010}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink)}main{max-width:900px;margin:auto;padding:calc(12px + env(safe-area-inset-top)) 12px calc(38px + env(safe-area-inset-bottom))}header{padding:10px 3px 14px}h1{font-size:25px;margin:0;letter-spacing:.2px}h2{font-size:17px;margin:0 0 11px}h3{font-size:15px;margin:0 0 8px}.sub,small,.muted{color:var(--muted);font-size:12px;line-height:1.55}p{line-height:1.55;margin:7px 0}.version{display:inline-block;margin-left:7px;padding:3px 7px;border-radius:999px;background:var(--accent2);color:var(--accent);font-size:11px;font-weight:700;vertical-align:middle}.banner{background:#e8f1f5;border:1px solid #cddde5;padding:11px 12px;border-radius:12px;font-size:13px;line-height:1.55;margin:8px 0 12px}section,details{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:14px;margin:11px 0;box-shadow:var(--shadow)}summary{font-weight:700;cursor:pointer}label{display:block;font-size:13px;color:var(--muted);margin:9px 0 4px}input,textarea,select,button{font:inherit;border:1px solid var(--line);border-radius:10px;padding:10px;min-width:0}input,textarea,select{width:100%;background:#fff;color:var(--ink)}textarea{resize:vertical;min-height:68px;line-height:1.5}button{cursor:pointer;background:var(--accent);color:#fff;border:0;font-weight:650;min-height:42px}button.secondary{background:#edf2f3;color:var(--ink);border:1px solid var(--line)}button.danger{background:#fff0ef;color:var(--danger);border:1px solid #f0cbc7}button:disabled{opacity:.45;cursor:default}.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}.row>*{flex:1 1 130px}.row .fixed{flex:0 0 auto}.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.status{white-space:pre-wrap;font-size:13px;line-height:1.5;min-height:22px;overflow-wrap:anywhere;margin-top:8px}.status.error{color:var(--danger)}.status.ok{color:#17665e}.canvasWrap{background:#dce5e8;border:1px solid var(--line);border-radius:12px;overflow:hidden;position:relative}canvas{width:100%;height:auto;display:block;touch-action:pan-y;max-height:62vh;object-fit:contain}.toolrow{display:flex;gap:7px;flex-wrap:wrap;margin:9px 0}.toolrow button{flex:1 1 100px}.toolrow button.active{outline:2px solid #17665e;outline-offset:1px;background:#0e514a}.region{border:1px solid var(--line);border-radius:12px;padding:11px;margin-top:10px}.region.selected{border:2px solid var(--accent);background:#f5fbf9}.regionHead{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}.regionHead button{padding:6px 9px;font-size:12px;min-height:34px}.region textarea{min-height:54px}.pill{display:inline-block;background:#edf2f3;border-radius:999px;padding:3px 8px;font-size:11px;color:#536879}.warning{color:var(--warn)}.progress{width:100%;height:7px;margin-top:7px;accent-color:var(--accent)}.resultCanvas{background:#e7ecee}.hidden{display:none!important}.keynote{font-size:12px;color:var(--muted);line-height:1.55}.foot{font-size:11px;color:var(--muted);text-align:center;padding:12px 0}.checkline{display:flex;gap:8px;align-items:flex-start;font-size:12px;color:var(--muted)}.checkline input{width:auto;margin-top:3px}.rangeLine{display:flex;gap:10px;align-items:center}.rangeLine input{flex:1}.rangeLine output{min-width:34px;text-align:right;font-size:12px}.actionBar{position:sticky;bottom:0;z-index:3;background:#eef2f4eF;padding:8px 0 calc(8px + env(safe-area-inset-bottom));backdrop-filter:blur(10px)}@media(min-width:700px){main{padding:24px 22px 48px}.columns{display:grid;grid-template-columns:1.1fr .9fr;gap:12px}.columns section{margin:0}.canvasWrap canvas{max-height:680px}.actionBar{position:static;background:transparent;backdrop-filter:none;padding:0}}@media(prefers-color-scheme:dark){:root{color-scheme:dark;--ink:#ecf0f3;--muted:#b3c2ca;--bg:#142129;--card:#21313a;--line:#415660;--accent:#238579;--accent2:#24433e;--shadow:0 2px 12px #0003}input,textarea,select{background:#182a33;color:var(--ink)}.banner{background:#1e3440;border-color:#36515e}button.secondary{background:#2a3b44;color:var(--ink);border-color:var(--line)}button.danger{background:#432c2c;color:#ffb7b0;border-color:#69413e}.region.selected{background:#1c3834}.canvasWrap{background:#192a32}.actionBar{background:#142129eF}.pill{background:#30424b;color:#d2dde2}.resultCanvas{background:#1b2b33}}
@@ -16,7 +16,7 @@
 <body>
 <main>
 <header>
-  <h1>漫译 AI <span class="version">V0.3B.5</span></h1>
+  <h1>漫译 AI <span class="version">V0.3B.6</span></h1>
   <p class="sub">手机端漫画翻译 · 本地 OCR · DeepSeek 自然化 · 擦字修复 · 中文嵌图</p>
 </header>
 <div class="banner"><strong>本地优先：</strong>图片、OCR、擦字和嵌图在当前设备处理。DeepSeek 只接收你确认发送的文字，不上传原图。API Key 仅保存在当前页面内存，关闭或刷新页面后需要重新输入。翻译 API 可能产生费用。</div>
@@ -119,6 +119,7 @@
 
 <details>
   <summary>版本说明与当前限制</summary>
+  <p><strong>V0.3B.6：</strong>OpenCV 固定版本（约 10 MB）改由现有 GitHub Pages 本站优先提供，不再首先访问第三方 CDN；诊断细分为脚本下载、WASM 初始化和擦字运算。未通过 Mate 80 实机验证。</p>
   <p><strong>V0.3B.5：</strong>新增无需联网、无需 OpenCV 的白底气泡局部擦字候选功能。仅处理小范围白底区域，大面积或非白底标记会被拒绝。正式效果待 Mate 80 验收。</p>
   <p><strong>V0.3B.4：</strong>OpenCV 下载、初始化和擦字运算迁至后台 Worker；增加取消和单源超时，待真机验收。</p>
   <p><strong>V0.3B.3：</strong>修复 OpenCV 组件下载失败：增加固定版本的镜像、备用地址和加载失败后重试，不强制经典脚本采用 CORS 加载；背景修复仍需人工标记、手机真机复测。</p>
@@ -127,7 +128,7 @@
   <p>本版本是手机端开发基线，不是最终版。PWA 安装要求通过 HTTPS 或 localhost 访问；直接打开 HTML 文件不能注册 Service Worker。OCR 和 OpenCV 首次加载依赖网络。DeepSeek 浏览器直连可能受 CORS 限制；如果被拦截，本版本不会绕过浏览器安全策略，也不会自动购买或部署中转服务。</p>
   <p>擦字修复依赖 OpenCV inpaint，适合小范围文字清除；复杂人物线稿、纹理和大面积背景仍可能出现瑕疵。请先预览再下载，原始导入图片不会被覆盖。</p>
 </details>
-<div class="foot">漫译 AI · MY-DEV-OCR-001 · V0.3B.5 · 本地优先</div>
+<div class="foot">漫译 AI · MY-DEV-OCR-001 · V0.3B.6 · 本地优先</div>
 </main>
 <script>
 'use strict';
@@ -149,6 +150,7 @@ const API_URL = 'https://api.deepseek.com/chat/completions';
 const TESSERACT_JS = 'https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/tesseract.min.js';
 const TESSDATA = 'https://tessdata.projectnaptha.com/4.0.0';
 const OPENCV_SOURCES = [
+  './vendor/opencv.js', // shipped with our GitHub Pages site; no third-party CDN request
   'https://cdn.jsdelivr.net/npm/@techstark/opencv-js@4.10.0-release.1/dist/opencv.js',
   'https://unpkg.com/@techstark/opencv-js@4.10.0-release.1/dist/opencv.js',
   'https://docs.opencv.org/4.x/opencv.js'
@@ -415,9 +417,10 @@ $('clearMaskBtn').onclick=()=>{if(!imageLoaded)return;maskCtx.fillStyle='#000';m
 function tryInpaintSource(url,task,width,height,sourceNumber){
   return new Promise((resolve,reject)=>{
     let worker;
-    try{worker=new Worker('./manyi-ai-inpaint-worker.js?v=0.3B.4');}
+    try{worker=new Worker('./manyi-ai-inpaint-worker.js?v=0.3B.6');}
     catch(e){reject(new Error('无法启动后台线程：'+(e?.message||e)));return;}
     let settled=false;
+    let stage='loading';
     task.worker=worker;
     const done=(err,buffer)=>{
       if(settled)return;
@@ -429,15 +432,21 @@ function tryInpaintSource(url,task,width,height,sourceNumber){
       task.abort=null;
       if(err)reject(err);else resolve(buffer);
     };
-    const timer=setTimeout(()=>done(new Error('后台加载或修复超时')),60000);
+    const timer=setTimeout(()=>done(new Error(stage==='loading'?'OpenCV 脚本加载或执行超时':stage==='initializing'?'OpenCV WASM 初始化超时':'擦字修复运算超时')),sourceNumber===1?90000:45000);
     task.abort=()=>done(new Error('已取消'));
     worker.onerror=e=>{if(e.preventDefault)e.preventDefault();done(new Error('后台线程运行错误'));};
     worker.onmessageerror=()=>done(new Error('后台消息解码失败'));
     worker.onmessage=e=>{
       const data=e.data||{};
+      if(data.type==='stage'){
+        stage=data.stage==='loaded'?'initializing':data.stage==='initializing'?'initializing':'loading';
+        setStatus('OpenCV '+(stage==='initializing'?'脚本已加载，正在初始化 WASM':'正在加载脚本')+'（'+sourceNumber+'/'+OPENCV_SOURCES.length+'；'+(sourceNumber===1?'本站 GitHub Pages':'备用 CDN')+'），可取消。');
+        return;
+      }
       if(data.type==='ready'){
         if(task.cancelled){done(new Error('已取消'));return;}
-        setStatus('OpenCV 已加载，后台擦字中（下载源 '+sourceNumber+'/'+OPENCV_SOURCES.length+'）…');
+        stage='processing';
+        setStatus('OpenCV 已初始化，正在后台擦字（'+sourceNumber+'/'+OPENCV_SOURCES.length+'）…');
         try{
           const image=baseCtx.getImageData(0,0,width,height);
           const mask=maskCtx.getImageData(0,0,width,height);
@@ -448,7 +457,7 @@ function tryInpaintSource(url,task,width,height,sourceNumber){
         done(null,data.buffer);
       }else if(data.type==='error')done(new Error(data.message||'未知后台错误'));
     };
-    setStatus('正在后台加载 OpenCV（下载源 '+sourceNumber+'/'+OPENCV_SOURCES.length+'）。页面可滑动，支持取消。');
+    setStatus('正在后台加载 OpenCV（'+sourceNumber+'/'+OPENCV_SOURCES.length+'：'+(sourceNumber===1?'本站 GitHub Pages':'备用 CDN')+'）。页面可滑动，支持取消。');
     try{worker.postMessage({type:'init',source:url});}
     catch(err){done(new Error('启动失败：'+(err?.message||err)));}
   });
@@ -563,7 +572,7 @@ async function dbPut(record){const db=await openDB();return new Promise((resolve
 async function dbGet(id){const db=await openDB();return new Promise((resolve,reject)=>{const tx=db.transaction(DB_STORE,'readonly');const req=tx.objectStore(DB_STORE).get(id);req.onsuccess=()=>{db.close();resolve(req.result||null);};req.onerror=()=>{db.close();reject(req.error||new Error('本机读取失败。'));};});}
 $('saveProjectBtn').onclick=async()=>{if(!imageLoaded){$('storageStatus').textContent='请先导入图片。';return;}try{const [imageBlob,maskBlob,overlayBlob]=await Promise.all([canvasBlob(baseCanvas),canvasBlob(maskCanvas),canvasBlob(overlayCanvas)]);await dbPut({id:'last',savedAt:new Date().toISOString(),name:originalName,imageBlob,maskBlob,overlayBlob,regions:JSON.parse(JSON.stringify(regions)),comic:$('comicName').value,notes:$('roleNotes').value});$('storageStatus').textContent='已保存到本机浏览器 IndexedDB。API Key 未保存。';}catch(err){$('storageStatus').textContent='保存失败：'+err.message;}};
 $('restoreProjectBtn').onclick=async()=>{try{const record=await dbGet('last');if(!record){$('storageStatus').textContent='没有找到本机保存的项目。';return;}const url=URL.createObjectURL(record.imageBlob);const img=new Image();img.onload=()=>{const w=img.naturalWidth,h=img.naturalHeight;resizeWorkCanvases(w,h);baseCtx.drawImage(img,0,0);if(record.maskBlob){const maskUrl=URL.createObjectURL(record.maskBlob);const maskImg=new Image();maskImg.onload=()=>{maskCtx.drawImage(maskImg,0,0,w,h);URL.revokeObjectURL(maskUrl);redrawSource();};maskImg.src=maskUrl;}if(record.overlayBlob){const overlayUrl=URL.createObjectURL(record.overlayBlob);const overlayImg=new Image();overlayImg.onload=()=>{overlayCtx.drawImage(overlayImg,0,0,w,h);redrawSource();URL.revokeObjectURL(overlayUrl);};overlayImg.src=overlayUrl;}regions=record.regions||[];selectedId=regions[0]?.id||null;manualBoxHistory=regions.filter(r=>r.source==='manual').map(r=>({id:r.id,previousSelectedId:null}));imageLoaded=true;originalName=record.name||'manga-image';$('comicName').value=record.comic||'默认漫画';$('roleNotes').value=record.notes||'';$('imageInfo').textContent=`已恢复：${w} × ${h} 像素。`;redrawSource();renderRegionList();cleanReady=false;$('storageStatus').textContent='最近项目已恢复。请重新输入 DeepSeek API Key。';URL.revokeObjectURL(url);};img.onerror=()=>{$('storageStatus').textContent='保存的图片无法读取。';URL.revokeObjectURL(url);};img.src=url;}catch(err){$('storageStatus').textContent='恢复失败：'+err.message;}};
-$('exportJsonBtn').onclick=()=>{const payload={app:'漫译 AI',version:'0.3B.5',comic:$('comicName').value,exportedAt:new Date().toISOString(),image:imageLoaded?{width:baseCanvas.width,height:baseCanvas.height}:null,regions:regions.map((r,i)=>({...r,order:i+1})),notes:$('roleNotes').value};const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json;charset=utf-8'});downloadBlob(blob,'manyi-ai-proofread.json');$('storageStatus').textContent='已导出校对 JSON；文件不包含原图和 API Key。';};
+$('exportJsonBtn').onclick=()=>{const payload={app:'漫译 AI',version:'0.3B.6',comic:$('comicName').value,exportedAt:new Date().toISOString(),image:imageLoaded?{width:baseCanvas.width,height:baseCanvas.height}:null,regions:regions.map((r,i)=>({...r,order:i+1})),notes:$('roleNotes').value};const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json;charset=utf-8'});downloadBlob(blob,'manyi-ai-proofread.json');$('storageStatus').textContent='已导出校对 JSON；文件不包含原图和 API Key。';};
 
 async function loadImageFile(file){if(!file)return;if(file.size>MAX_FILE_BYTES)throw new Error('图片超过 25 MB，请先压缩或裁剪。');const url=URL.createObjectURL(file);try{const img=new Image();img.src=url;await img.decode();let w=img.naturalWidth,h=img.naturalHeight;const scale=Math.min(1,Math.sqrt(MAX_PIXELS/(w*h)),MAX_SIDE/Math.max(w,h));if(scale<1){w=Math.max(1,Math.round(w*scale));h=Math.max(1,Math.round(h*scale));}resizeWorkCanvases(w,h);baseCtx.drawImage(img,0,0,w,h);imageLoaded=true;regions=[];selectedId=null;manualBoxHistory=[];originalName=(file.name||'manga-image').replace(/\.[^.]+$/,'').slice(0,80);$('imageInfo').textContent=`已导入 ${file.name||'图片'} · 工作尺寸 ${w} × ${h}${scale<1?'（已缩小以适配手机内存）':''}。`;redrawSource();renderRegionList();resultView.width=w;resultView.height=h;rctx.drawImage(baseCanvas,0,0);setStatus('图片导入完成。可开始框选气泡或 OCR。','ok');}finally{URL.revokeObjectURL(url);}}
 $('fileInput').onchange=async e=>{try{await loadImageFile(e.target.files?.[0]);}catch(err){setStatus('图片导入失败：'+err.message,'error');}finally{e.target.value='';}};

@@ -151,3 +151,9 @@
 - 模拟测试：过大蒙版拒绝：PASS。
 - Mate 80 上的实际白底擦字、中文嵌图及 PNG 导出：待核实。
 - 不能宣称 OpenCV 已修复或离线擦字已通过真机验收。
+
+## V0.3B.6 静态检查（2026-12-14）
+- 实机 V0.3B.4 在三个 CDN 来源上均提示「后台加载或修复超时」；故障阶段在 V0.3B.4 无法识别。
+- Github Actions 已把固定 OpenCV.js 版本（10,378,215 字节）放入 `vendor/opencv.js`。下载/文件检查工作流已成功，SHA-256 记录于 `vendor/opencv.js.sha256`。
+- JS 静态语法：index.html、OpenCV Worker、SW：PASS。
+- OpenCV 真机运行、漫画擦字质量和导出：待 Mate 80 验证。

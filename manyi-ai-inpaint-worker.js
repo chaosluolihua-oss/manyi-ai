@@ -5,9 +5,12 @@ self.onmessage=async event=>{
   const d=event.data||{};
   if(d.type==='init'){
     try{
+      self.postMessage({type:'stage',stage:'loading'});
       importScripts(d.source);
+      self.postMessage({type:'stage',stage:'loaded'});
       let c=self.cv;
-      if(!c)throw Error('OpenCV 模块未创建');
+      if(!c)throw Error('OpenCV 脚本已加载，但未建立 cv 模块');
+      self.postMessage({type:'stage',stage:'initializing'});
       if(typeof c.then==='function')c=await c;
       else if(typeof c.Mat!=='function'){
         c=await new Promise((resolve,reject)=>{
