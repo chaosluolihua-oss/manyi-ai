@@ -1,0 +1,88 @@
+name: Verify repaired-image project save and Chinese typesetting
+on:
+  push:
+    branches: [main]
+    paths:
+      - index.html
+      - .github/workflows/project-save-test.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run real Chromium save/restore and typesetting tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/manyi_test_server.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" || true' EXIT
+          for i in {1..30}; do
+            if curl -fsS http://127.0.0.1:8765/index.html >/dev/null; then break; fi
+            sleep 1
+          done
+          npm install --no-save --silent playwright-core@1.55.1
+          export CHROME_BIN="$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)"
+          timeout 150s node - <<'NODE'
+          (async()=>{
+            const assert=require('node:assert/strict');
+            const {chromium}=require('playwright-core');
+            const browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_BIN,args:['--no-sandbox','--disable-dev-shm-usage']});
+            const page=await browser.newPage();
+            page.on('pageerror',e=>console.log('PAGE ERROR:',e.message));
+            try{
+              await page.goto('http://127.0.0.1:8765/index.html',{waitUntil:'domcontentloaded'});
+              await page.waitForSelector('#saveProjectBtn');
+              await page.evaluate(()=>{
+                resizeWorkCanvases(24,24);
+                imageLoaded=true;
+                baseCtx.fillStyle='#ffffff';baseCtx.fillRect(0,0,24,24);
+                cleanCanvas.getContext('2d').fillStyle='#00ff00';
+                cleanCanvas.getContext('2d').fillRect(0,0,24,24);
+                cleanReady=true;regions=[];originalName='test.png';
+                document.getElementById('fontSize').value='19';
+              });
+              await page.locator('#saveProjectBtn').click();
+              await page.waitForFunction(()=>document.getElementById('storageStatus').textContent.includes('项目和已擦字修复的图片均已保存到本机'));
+              await page.evaluate(()=>{
+                cleanReady=false;
+                cleanCanvas.getContext('2d').clearRect(0,0,24,24);
+                document.getElementById('fontSize').value='30';
+              });
+              await page.locator('#restoreProjectBtn').click();
+              await page.waitForFunction(()=>document.getElementById('storageStatus').textContent.includes('最近项目及擦字修复结果已恢复'),null,{timeout:20000});
+              const restored=await page.evaluate(()=>{
+                renderEmbedded();
+                const a=cleanCanvas.getContext('2d').getImageData(0,0,1,1).data;
+                const b=resultView.getContext('2d').getImageData(0,0,1,1).data;
+                return {cleanReady,pixel:Array.from(a),preview:Array.from(b),font:document.getElementById('fontSize').value};
+              });
+              assert.equal(restored.cleanReady,true);
+              assert.deepEqual(restored.pixel,[0,255,0,255]);
+              assert.deepEqual(restored.preview,[0,255,0,255]);
+              assert.equal(restored.font,'19');
+              console.log('PASS: saved repaired image restores to cleanCanvas and embedded preview.');
+              await page.evaluate(async()=>{
+                const existing=await dbGet('last');delete existing.cleanBlob;await dbPut(existing);
+              });
+              await page.locator('#restoreProjectBtn').click();
+              await page.waitForFunction(()=>document.getElementById('storageStatus').textContent.includes('旧版项目不包含擦字修复图层'),null,{timeout:20000});
+              const oldProject=await page.evaluate(()=>cleanReady);
+              assert.equal(oldProject,false);
+              console.log('PASS: old projects without cleanBlob restore without errors.');
+              const layout=await page.evaluate(()=>{
+                const ctx=resultView.getContext('2d');
+                ctx.font='20px sans-serif';
+                return wrapText(ctx,'跟来见泽老师没关系',80);
+              });
+              for(let i=0;i<layout.length-1;i++)
+                assert.equal(layout[i].endsWith('老')&&layout[i+1].startsWith('师'),false);
+              console.log('PASS: no split in 老师.',layout.join('|'));
+              console.log('ALL TESTS PASS');
+            }finally{await browser.close();}
+          })().catch(e=>{console.error(e);process.exit(1);});
+          NODE

@@ -203,3 +203,12 @@
 - PNG 文件下载与解码：尚无用户提供的文件确认，待验收。
 - 静态代码复核发现：saveProjectBtn 只保存 baseCanvas/maskCanvas/overlayCanvas 和 regions，**没有保存 cleanCanvas 与 cleanReady**；恢复最近项目会重置 cleanReady=false，已生成的擦字清理预览无法恢复。此问题应列为下阶段高优先级保存可靠性缺陷，不能宣称存档恢复全部通过。
 - 用户当前应先导出 PNG 保留已生成的画面，然后再做文件核查；避免重复 OCR、DeepSeek 或手涂。
+
+
+## V0.3B.9 早期检查 — 2026-12-14
+- V0.3B.8 用户确认 PNG 下载并在手机打开成功（PASS），与 OCR/翻译功能分开记账。
+- 旧保存逻辑没有记录 cleanCanvas 修复结果：源码缺陷确认。
+- 新版 optional cleanBlob 保存/恢复逻辑已增加，保持 DB_VERSION=1。
+- 中文优化后的模拟测宽案例「跟来见泽老师没关系」分行为「跟来见泽 | 老师 | 没关系」，不拆词。
+- JavaScript 内联脚本及 Service Worker 静态语法检查 PASS。
+- Chromium 实际 IndexedDB 保存/恢复、旧记录兼容与完整手机验收：待 CI 和 Mate 80 复核。

@@ -162,3 +162,15 @@
 - [ ] 改善中文断行、孤立单字、文字与气泡边界距离；当前存在可见问题。
 - [ ] PNG 文件实际下载、打开验证。
 - [ ] 修正「保存到本机」没有保存 cleanCanvas 擦字结果的问题，再验收关闭重开后的效果。
+
+
+## V0.3B.9 保存擦字结果与中文排版
+- [x] 用户确认 V0.3B.8 导出 PNG 在手机可打开；PNG 文件格式/打开操作 PASS。
+- [x] 将 cleanCanvas 导出至可选 cleanBlob 并记录到现有 IndexedDB 数据结构。
+- [x] 恢复 cleanBlob 后 cleanReady 设为 true，旧项目无 cleanBlob 时正常降级。
+- [x] 中文断词、行首标点及孤字换行惩罚；气泡安全边距和 clip。
+- [x] JS 静态语法检查与模拟中文测宽检查。
+- [ ] GitHub Actions Chromium 真实保存/恢复 cleanCanvas 和旧项目兼容测试。
+- [ ] GitHub Pages V0.3B.9 最新部署成功。
+- [ ] Mate 80 真机点击保存、关闭标签、再打开，确认擦字修复结果与译文均恢复。
+- [ ] Mate 80 查看气泡文字不再拆分「老师」，且无新溢出、重叠问题。
