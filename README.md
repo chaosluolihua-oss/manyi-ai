@@ -113,3 +113,10 @@
 - 新版优先从与网页同源的 GitHub Pages 读取，不要求手机访问 jsDelivr 或 unpkg；加载失败时才切换三条备用地址。
 - 按脚本加载、WASM 初始化、图像修复分别报告状态；取消按钮仍可用。首次仍需从 GitHub Pages 下载约 10 MB，但后续可利用浏览器缓存。
 - Mate 80 实机测试前不得标记 OpenCV PASS。
+
+
+## V0.3B.7 运行状态
+- OpenCV.js 已固定于本仓库 GitHub Pages，本机 Worker 优先同源获取资源。
+- 修复旧 Emscripten `cv.then()` 与 `await cv` 不兼容导致的初始化阻塞。
+- Node 和 Chromium Worker 真实 `inpaint` 测试均通过，GitHub Pages 部署成功。
+- Mate 80、出境易浏览器实机擦字结果仍需验收；暂不关闭 MY-DEV-OCR-001。
