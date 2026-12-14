@@ -1,8 +1,8 @@
 const base=self.registration.scope;
-const cacheName='my-overlay-install-v1-'+base;
+const cacheName='my-overlay-install-v2-'+base;
 const files=['./','index.html','manifest.webmanifest','192.png','512.png'].map(x=>new URL(x,base).href);
-self.addEventListener('install',e=>e.waitUntil(caches.open(cacheName).then(c=>c.addAll(files))));
-self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
+self.addEventListener('install',e=>e.waitUntil(caches.open(cacheName).then(c=>c.addAll(files.map(url=>new Request(url,{cache:'reload'}))))));
+self.addEventListener('activate',e=>e.waitUntil(Promise.all([self.clients.claim(),caches.delete('my-overlay-install-v1-'+base)])));
 self.addEventListener('fetch',e=>{
   const r=e.request;
   if(r.method!=='GET')return;

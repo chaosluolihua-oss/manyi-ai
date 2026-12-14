@@ -7,14 +7,14 @@ body{margin:0 auto;max-width:30rem;padding:9vh 6vw;background:#f2f7f5;color:#173
 small{color:#17665e;font-weight:600}h1{font-size:1.65rem}section{background:white;border-radius:18px;padding:8px 18px;box-shadow:0 4px 20px #193f350b}
 p{margin:1em 0}b{display:block;color:#17665e}button{background:#175d56;color:white;padding:14px;width:100%;font:inherit;border:0;border-radius:12px}footer{font-size:14px;color:#516564}
 </style>
-<small>漫译 AI　/　悬浮窗实验　01</small>
+<small>漫译 AI　/　悬浮窗实验　01 · R2</small>
 <h1>检查手机安装与离线启动</h1>
 <section aria-live="polite">
 <p>当前打开方式<b id="mode">检测中</b></p>
 <p>测试页离线准备<b id="ready">正在检查独立缓存…</b></p>
 </section>
-<p id="tips">准备完成后，从浏览器菜单选择“安装应用”或“添加到桌面”。</p>
-<button hidden id="install">安装测试应用</button>
+<p id="tips" role="status">准备完成后，从浏览器菜单选择“安装应用”或“添加到桌面”。</p>
+<button hidden id="install">安装测试应用</button><p id="feedback" role="status">若没有安装按钮，请从浏览器菜单尝试添加到桌面。</p>
 <p>关闭测试页，断网后从桌面图标重新打开。记录能否打开和上方两项结果，再恢复网络。</p>
 <footer>仅测试启动。无需选择图片、输入密钥或授权截屏。桌面图标不能证明已支持系统分享。</footer>
 <script>
@@ -25,14 +25,36 @@ function update(){
   el('mode').textContent=matchMedia('(display-mode: standalone)').matches||navigator.standalone?'独立窗口':'浏览器窗口';
 }
 update();window.addEventListener('pageshow',update);
-let promptEvent;
+let promptEvent,installed=false,attempt=0;
+const btn=el('install'),note=el('feedback');
+const manual='请打开浏览器菜单，找“安装应用”或“添加到桌面”。若无此项，请用系统浏览器打开链接。';
+function refreshButton(){
+  btn.hidden=installed||!isolated()||!promptEvent;
+  if(!btn.hidden)note.textContent='浏览器已提供安装入口，点击后请留意系统提示。';
+}
 window.addEventListener('beforeinstallprompt',e=>{
-  e.preventDefault();promptEvent=e;if(isolated())el('install').hidden=false;
+  if(typeof e.prompt!=='function')return;
+  e.preventDefault();promptEvent=e;refreshButton();
 });
-el('install').onclick=async()=>{
-  el('install').hidden=true;
-  const event=promptEvent;promptEvent=null;
-  await event.prompt();await event.userChoice;
+window.addEventListener('appinstalled',()=>{
+  installed=true;attempt++;btn.hidden=true;note.textContent='浏览器已确认安装，请从桌面打开。';
+});
+btn.onclick=async()=>{
+  const event=promptEvent;
+  if(!event||installed)return;
+  const id=++attempt;
+  promptEvent=null;btn.hidden=true;
+  const show=text=>{if(id===attempt&&!installed)note.textContent=text;};
+  show('正在请求系统安装窗口…');
+  const timer=setTimeout(()=>show('暂未收到安装结果。若没有弹窗，'+manual),4500);
+  try{
+    const result=await event.prompt();
+    const choice=result?.outcome?result:await event.userChoice;
+    if(choice?.outcome==='accepted')show('已接受安装请求，请检查桌面图标。');
+    else if(choice?.outcome==='dismissed')show('浏览器已关闭安装提示。'+manual);
+    else show('浏览器未返回安装结果。'+manual);
+  }catch(err){show('安装请求失败（'+(err?.name||'未知错误')+'）。'+manual);}
+  finally{clearTimeout(timer);}
 };
 async function check(){
   const label=el('ready');
@@ -49,7 +71,7 @@ async function check(){
         const response=await fetch('./ready-check',{cache:'no-store'});
         if(await response.text()!=='overlay-ready-v1')throw Error();
         label.textContent='已接管，测试文件齐全';
-        if(promptEvent)el('install').hidden=false;
+        refreshButton();
       }catch{label.textContent='缓存未就绪，请联网重开。';}
     };
     navigator.serviceWorker.addEventListener('controllerchange',verify);
