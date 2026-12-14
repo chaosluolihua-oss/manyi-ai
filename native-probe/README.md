@@ -17,3 +17,12 @@ Node 24 在本目录执行 node test.mjs，抽取页面控制逻辑、移除 UI 
 - [命令行工具](https://developer.huawei.com/consumer/cn/doc/HarmonyOS-Guides/ide-command-line-building-app/)可作为 Linux 候选。先确认现有执行机能否使用官方 API 20+ SDK、Hvigor、ohpm 及配套 JDK 和 Node，核对额度与网络。现有套餐能否使用待核实。[自定义镜像](https://support.huaweicloud.com/usermanual-codeci/codeci_ug_00142.html)所述路径要求公开 SWR 镜像，未验证 SDK 再分发许可，不采用公开打包，严禁包含签名资料。
 - [签名条件](https://developer.huawei.com/consumer/cn/doc/app/agc-help-cert-faq-0000002329508280/)待核实：对应包名、调试证书及配套私钥、Mate 80 设备登记、匹配的调试 Profile 与 USE_FLOAT_BALL 受限权限、无电脑安装通道。只登记有无，禁止提交凭据或设备标识。
 - 当前阻塞在可用 SDK 与工程定位。下一项只核对现有执行机的工具版本及额度，不用真实密钥。未触发构建、未签名、未采购，未改主线。主账待同步。
+
+
+## N1 · 免费执行机预检 · 2026-12-14
+
+01 → 06、03，待同步。复用上轮结论，不重新创建项目。[华为官方 Linux 命令行工具](https://developer.huawei.com/consumer/cn/doc/HarmonyOS-Guides/ide-command-line-building-app/)自带 SDK，可评估用 [Shell 步骤](https://support.huaweicloud.com/intl/zh-cn/usermanual-codeci/codeci_ug_0033.html)加载私有工作目录中的工具，不必公开镜像。[套餐规格](https://support.huaweicloud.com/price-devcloud/codearts_29_0006.html)不代表账户剩余额度。
+
+现有沙箱仅发现 Java、Node，未检测到 SDK、ohpm、hvigorw。未连接本人 CodeArts，不能推断其执行机配置。已用模拟目录区分 API 12、API 20 缺接口和 API 21 候选，未编译 HAP。无费用。
+
+下一步仅在已确认免费且不会超额付费的现有 Linux 构建任务中，检出本分支，在仓库根目录运行 `sh native-probe/sdk-check.sh`。可传入官方命令行工具解压目录，或指定 DEVECO_SDK_HOME。只检查已知位置，不下载、不读取凭据。NOT_DETECTED 需先核对路径。CANDIDATE_ONLY 仅表示版本与接口文本符合初筛，仍需核实官方来源与依赖后做无签名编译。未核实前不启动付费执行机。
