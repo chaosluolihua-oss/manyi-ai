@@ -163,3 +163,10 @@ Mate 80 实测 V0.3B.4 后，三个 OpenCV Worker 下载源均提示后台加载
 - 不修改 OCR、DeepSeek 翻译、原始图像、擦字蒙版、IndexedDB 结构，不产生付费服务。
 - JavaScript 静态语法通过，GitHub Actions 固定包下载与 Node --check 完成；Mate 80 真机未验收。
 - 回退目标 V0.3B.5，原版本提交 `591afa4bbf344f9b2ea47b0cf03dfac808ddce35`。
+
+
+## V0.3B.7 验证追加（2026-12-14）
+- Node 实际 `cv.inpaint` 运算：PASS（49196541489）。
+- Chromium 真实 Worker + 固定 OpenCV.js 实际 `cv.inpaint`：PASS（49196547812）。
+- GitHub Pages V0.3B.7：deploy success（49196551365）。
+- Mobile 真机擦字/嵌图/导出待验收，代码修复不自动等于终端验收完成。
