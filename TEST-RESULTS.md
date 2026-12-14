@@ -212,3 +212,12 @@
 - 中文优化后的模拟测宽案例「跟来见泽老师没关系」分行为「跟来见泽 | 老师 | 没关系」，不拆词。
 - JavaScript 内联脚本及 Service Worker 静态语法检查 PASS。
 - Chromium 实际 IndexedDB 保存/恢复、旧记录兼容与完整手机验收：待 CI 和 Mate 80 复核。
+
+
+### V0.3B.9 CI 回归通过（2026-12-14）
+- GitHub Actions Chromium 真机内核自动化：run 49200760577 PASS，测试使用实际网站、IndexedDB、Canvas 和 PNG 图层。
+- 已验证：保存包含 cleanBlob 的修复画布；修改画布后恢复修复像素；生成中文嵌图预览仍使用恢复的修复像素。
+- 已验证：旧项目无 cleanBlob 字段时，成功恢复且 cleanReady=false，无数据结构迁移或报错。
+- 已验证：排版例句「跟来见泽老师没关系」不拆开「老师」。
+- V0.3B.9 对应 GitHub Pages 部署 run 49200759378 SUCCESS。
+- Mate 80 真机保存→关闭→恢复及中文完整气泡排版尚待验收，不能提前结案。
