@@ -23,7 +23,7 @@ jobs:
           timeout 90s node - <<'NODE'
           (async()=>{
             let cv=require('./vendor/opencv.js');
-            if(cv && typeof cv.then==='function') cv=await cv;
+            if(cv && typeof cv.then==='function'){let instance=cv;await new Promise((resolve,reject)=>cv.then(value=>{instance=value||cv;resolve();},reject));cv=instance;}
             if(!cv || typeof cv.Mat!=='function' || typeof cv.inpaint!=='function'){
               throw Error('OpenCV missing Mat/inpaint after init');
             }
