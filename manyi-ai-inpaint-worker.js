@@ -11,11 +11,19 @@ self.onmessage=async event=>{
       let c=self.cv;
       if(!c)throw Error('OpenCV 脚本已加载，但未建立 cv 模块');
       self.postMessage({type:'stage',stage:'initializing'});
-      if(typeof c.then==='function')c=await c;
-      else if(typeof c.Mat!=='function'){
-        c=await new Promise((resolve,reject)=>{
+      // Legacy Emscripten Module.then calls its callback with Module itself.
+      // Awaiting that self-resolving thenable loops indefinitely.
+      if(typeof c.then==='function'){
+        let instance=c;
+        await new Promise((resolve,reject)=>{
+          try{c.then(value=>{instance=value||c;resolve();},reject);}
+          catch(err){reject(err);}
+        });
+        c=instance;
+      }else if(typeof c.Mat!=='function'){
+        await new Promise((resolve,reject)=>{
           const prev=c.onRuntimeInitialized;
-          c.onRuntimeInitialized=()=>{try{if(typeof prev==='function')prev();resolve(c);}catch(e){reject(e);}};
+          c.onRuntimeInitialized=()=>{try{if(typeof prev==='function')prev();resolve();}catch(e){reject(e);}};
         });
       }
       if(!c||typeof c.Mat!=='function'||typeof c.inpaint!=='function')throw Error('OpenCV 缺少背景修复功能');
