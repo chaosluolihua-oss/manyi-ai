@@ -66,3 +66,12 @@ R2 沿用原命令，增加工具相邻目录、常用 SDK 变量、版本目录
 现有 CodeArts 任务保持 test/overlay-native-n1 和 HarmonyOS-6.0.0-API20。普通 Shell 仍跳过。仅把 HarmonyOS 构建命令改为 `sh native-probe/build.sh`，在免费额度内执行一次。脚本 795b5a28 在临时目录生成最小 Stage 构建配置，原样复制 Index.ets，使用已有 USE_FLOAT_BALL 权限片段。临时包名 com.manyi.overlayprobe 仅用于编译检查。Hvigor 可能拉取工具依赖，不配置签名，不读屏、不调用翻译服务。任务退出清理临时工程及产物，不分发 HAP。
 
 本地仅模拟 Hvigor，检查临时配置、页面复用、模拟成功、错误 API 拒绝、失败退出与清理。待云端实际验证。成功应看到 N1_BUILD=UNSIGNED_HAP_OK API=20，表明找到单个未签名 HAP，包名、目标 API 和非空 Ark 字节码通过检查。失败先定位首条错误，不盲目重跑。签名、受限授权、安装及真机点击均未验证。回退只需恢复原命令 `sh native-probe/sdk-check.sh`，无需执行。
+
+## N1 · 2026-12-15 · #20261215.5 检出失败与恢复交接
+
+01 → 03、06，主账待同步。CodeArts 代码检出约 7 分 9 秒。深度 1，已禁用标签。首次 git fetch 出现 curl 52 空响应，后两次连接 github.com:443 超时，最终 Git 退出 128。未到 Shell 和 HarmonyOS 步骤，不能判定编译失败或通过。此前 API 20 声明初筛结论保留。无证据指向密码、分支名或手机配置错误。未确认具体网络故障点或费用。
+
+- 固定输入来自 ba9ababb7a2fa06fbc421fd141fbbe8b29afdacb。原仓库检出专用分支 test/n1-lite-ba9ababb，版本 9fe6b255f113366ab45b763bfddc4b3806c2242c，只有 native-probe 下的 build.sh、Index.ets 和 permission.fragment.json 共 7068 字节。三项 Git blob 已逐项回读核对。仅供深度 1 检出，禁止合并回开发分支。缩减传输量无法解决连接建立超时。
+- 恢复时先核对免费额度，原任务仅临时指定上述分支一次，命令仍为 `sh native-probe/build.sh`。若原网络仍不通，不反复重试。回退选 test/overlay-native-n1。
+- 同一输入生成的 [单文件备份](recovery/N1-ba9ababb.sh) SHA-256 为 `39556b39adb8236fc4642b7e680c659f90d80fe4c6a63772c5da728f07257205`。仅在已有免费且获准使用的华为侧代码源可用时，将该文件放在根目录，改用对应代码源并运行 `sh N1-ba9ababb.sh`。不能把它直接放在失败的 GitHub 检出步骤之后。仅免除 GitHub 源码下载，Hvigor 依赖可能仍需联网。不改变 GitHub 正式仓库，不开通其他服务。
+- 本地验证使用相同 Git 树模拟浅检出，另在空目录运行单文件，两者均将相同输入传至模拟 Hvigor 入口。损坏文件被校验拦截，临时目录清理通过。未接入用户 CodeArts 会话，未修改云端任务，未重跑云构建。待验证真实检出与无签名编译。
