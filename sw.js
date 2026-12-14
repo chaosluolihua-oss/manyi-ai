@@ -1,19 +1,31 @@
 'use strict';
-const CACHE='manyi-ai-shell-v0.3B.9-r1';
-const SHELL=['./','./index.html','./manifest.webmanifest','./icon.svg','./manyi-ai-vision-worker.js','./manyi-ai-inpaint-worker.js','./manyi-ai-text-mask.js','./manyi-ai-white-erase-worker.js'];
+const CACHE='manyi-ai-shell-v0.3B.10-rc1';
+const SHELL=['./','./index.html','./manifest.webmanifest','./icon.svg',
+  './manyi-ai-vision-worker.js','./manyi-ai-inpaint-worker.js?v=0.3B.8',
+  './manyi-ai-text-mask.js?v=0.3B.8','./manyi-ai-white-erase-worker.js?v=0.3B.5'];
+const allowed=new Set(SHELL.map(path=>new URL(path,self.location.href).href));
+const cv=new URL('./vendor/opencv.js',self.location.href).href;
 self.addEventListener('install',event=>{
-  event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(SHELL)).then(()=>self.skipWaiting()));
+  // Do not replace a running editor mid-session.
+  event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(SHELL)));
 });
 self.addEventListener('activate',event=>{
-  event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key!==CACHE&&!key.startsWith('manyi-ai-models-')).map(key=>caches.delete(key)))).then(()=>self.clients.claim()));
+  event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>
+    key!==CACHE && /^manyi-ai-shell-v[0-9A-Za-z.-]+$/.test(key)
+  ).map(key=>caches.delete(key)))).then(()=>self.clients.claim()));
 });
 self.addEventListener('fetch',event=>{
   const request=event.request;
-  if(request.method!=='GET')return;
-  const url=new URL(request.url);
-  if(url.origin!==self.location.origin)return;
-  event.respondWith(caches.match(request).then(cached=>cached||fetch(request).then(response=>{
-    if(response.ok){const copy=response.clone();caches.open(CACHE).then(cache=>cache.put(request,copy));}
+  if(request.method!=='GET'||(!allowed.has(request.url)&&request.url!==cv))return;
+  event.respondWith((async()=>{
+    const cache=await caches.open(CACHE);
+    const hit=await cache.match(request);
+    if(hit)return hit;
+    const response=await fetch(request);
+    if(request.url===cv&&response.ok&&!response.redirected&&
+       /javascript/.test(response.headers.get('content-type')||'')){
+      try{await cache.put(request,response.clone());}catch{}
+    }
     return response;
-  }).catch(()=>caches.match('./index.html'))));
+  })());
 });

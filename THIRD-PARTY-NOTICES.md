@@ -1,4 +1,4 @@
-# Third-party notices — 漫译 AI V0.3B.0
+# Third-party notices — 漫译 AI V0.3B.10-rc1
 
 本版本在运行时从上游仓库下载第三方模型与推理运行时；模型文件不打包进本仓库，浏览器首次使用时下载并缓存。
 
@@ -41,3 +41,10 @@
 - 使用浏览器发行包：`@techstark/opencv-js@4.10.0-release.1`，上游 https://github.com/TechStark/opencv-js
 - 授权许可证：Apache-2.0（上游声明）；仓库已有 Apache-2.0 许可文本。
 - V0.3B.4 改用本机 Web Worker 加载该脚本并处理用户绘制的擦字蒙版；没有将原图发送至外部图像 API。
+
+## 备用 OCR 与其他运行资源
+
+- [Tesseract.js v6.0.1](https://github.com/naptha/tesseract.js/tree/v6.0.1) 与 [tesseract.js-core v6.0.0](https://github.com/naptha/tesseract.js-core/tree/v6.0.0) 声明 Apache-2.0，见 LICENSES/Apache-2.0.txt。按需从 jsDelivr 加载。语言缓存通过 idb-keyval 访问。
+- jpn、jpn_vert 从 https://tessdata.projectnaptha.com/4.0.0 加载。具体语言文件及间接依赖版权、摘要与再分发条件待核。
+- 漫画 OCR 上游模型卡列出 Manga109-s 数据集，见 https://huggingface.co/datasets/hal-utokyo/Manga109-s 。本应用不附带该漫画数据集。
+- 本候选版使用本站 vendor/opencv.js。系统字体候选包括 system-ui、-apple-system、Noto Sans CJK SC、Microsoft YaHei、sans-serif，不附带字体文件。
