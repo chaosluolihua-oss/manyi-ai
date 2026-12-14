@@ -19,7 +19,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          (cd vendor && sha256sum -c opencv.js.sha256)
+          sha256sum -c vendor/opencv.js.sha256
           timeout 90s node - <<'NODE'
           (async()=>{
             let cv=require('./vendor/opencv.js');
