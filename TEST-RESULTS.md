@@ -137,7 +137,8 @@
 - 页面通过 ImageBitmap 传入原图与蒙版，Worker 返回处理后的 RGBA 像素；不向 OpenCV CDN 上传漫画图片。
 - 新增后台进度提示和取消按钮；取消时终止 Worker。
 - Service Worker 已将新增 Worker 纳入外壳预缓存，并更新缓存键；不清除 IndexedDB 和视觉模型缓存。
-- 代码静态语法检查：待执行。
+- `index.html` 内联脚本、`manyi-ai-opencv-worker.js`、`manyi-ai-vision-worker.js`、`sw.js` 的 V8 语法解析：PASS。
+- 静态结构检查：页面不再包含 OpenCV 动态脚本加载或 `cv.inpaint` 调用；新 Worker 已加入 Service Worker 外壳预缓存；导出 JSON 和页面版本标识均为 0.3B.4。
 - GitHub Pages 部署：待执行。
 - Mate 80 页面滑动、取消、OpenCV 初始化、背景修复效果、嵌图和 PNG 导出：待实机验收。
 - IndexedDB 恢复回归：待实机验收。
