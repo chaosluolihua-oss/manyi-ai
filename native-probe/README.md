@@ -44,3 +44,9 @@ Node 24 在本目录执行 node test.mjs，抽取页面控制逻辑、移除 UI 
 01 → 03、06，主账待同步。构建 #20261215.2 检出 test/overlay-native-n1 的 815813ee，执行 `sh native-probe/sdk-check.sh` 成功。日志第 65–71 行显示 Linux-x86_64，java、node、ohpm、hvigorw 及 SDK_CHECK 均为 NOT_DETECTED。确认通用 Git 拉取与脚本执行可用。只覆盖当前 Shell 的已知路径，未验证 API 20+，无 HAP、签名或真机结果。实际计费待核实。
 
 保留任务，不重复执行。下一步只查看当前区域 HarmonyOS 构建工具版本，不保存改动。若仍只有官方文档所列 API 9/12，则继续核实官方 Linux 命令行工具私有加载条件。
+
+## N1 · 2026-12-15 · 内置 API 20 选项已确认
+
+01 → 03、06，主账待同步。华北北京四的 HarmonyOS 构建步骤下拉列表实见 HarmonyOS-6.0.0-API20、API12、API9。截图当前选中 API12。以实际列表更新此前仅列 9/12 的文档判断，暂缓外部 SDK 加载。普通 Shell 的结果不适用于此步骤。
+
+下一步选择 API20，先检查切换后的模板是否包含 SDK 路径设置。保留证书校验，不执行模板安装或打包。仅在鸿蒙步骤内复用 sdk-check.sh，避免再次运行普通 Shell 探测。工具版本可选，实际执行、接口声明与编译仍待验证。
