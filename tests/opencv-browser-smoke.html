@@ -10,7 +10,7 @@ const pass=()=>{if(done)return;done=true;result.textContent='PASS';};
 setTimeout(()=>fail('timeout'),65000);
 let worker;
 try{
- worker=new Worker('../manyi-ai-inpaint-worker.js?v=0.3B.6');
+ worker=new Worker('../manyi-ai-inpaint-worker.js?v=0.3B.7');
  worker.onerror=()=>fail('worker_error');
  worker.onmessage=e=>{
    const d=e.data||{};
