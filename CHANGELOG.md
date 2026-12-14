@@ -124,3 +124,17 @@
 验收边界：代码静态语法检查通过后，仍需 Mate 80 在实际网络环境验证至少一个 OpenCV 下载源成功、inpaint 调用成功、图片背景修复后再嵌图。暂不宣称真机修复 PASS。
 
 回退依据：本次功能修改前 `index.html` blob SHA `e6e3ff526a3edf3e83db99995289ee6d2b61ad8a`；变更前软件版本 V0.3B.2；Git 历史保留。
+
+
+## V0.3B.4 — 2026-12-14 / MY-DEV-OCR-001 页面卡死修复候选版
+
+用户 Mate 80 的 V0.3B.3 在 OpenCV「下载源 1/3」期间连页面滑动也失去响应。代码显示 OpenCV 脚本及 WASM 初始化位于主线程，存在同步阻塞风险；具体设备堆栈尚未取得。
+
+- 新增 `manyi-ai-inpaint-worker.js`：用经典 Web Worker 远离页面主线程加载 OpenCV、初始化 WASM、运行 Telea inpaint。
+- 三个来源分别建立独立 Worker；每来源 60 秒超时，加载/运算失败自动终止并转下一个来源。
+- 增加「取消背景修复」，允许立刻终止当前 Worker。失败及取消不写入原漫画或擦字蒙版。
+- 主线程只传递 RGBA 图像像素/蒙版给本机 Worker，处理完成后才把结果写入预览 Canvas。
+- 更新 PWA shell 缓存键、新 Worker 缓存清单、网页和 JSON 版本号到 V0.3B.4；不主动删除 IndexedDB。
+- OpenCV 仍依赖初次联网，部分浏览器或网络可能不支持 Worker 中的 OpenCV 初始化；不宣称已实机成功。
+- 静态检查：`index.html`、`sw.js`、Worker JavaScript 语法通过。
+- 回退基线 V0.3B.3：旧 `index.html` blob `6e72aa4fe29294dd4c487671582c5699aa4e9945`；旧 `sw.js` blob `a9484eb7818f31bf4829fb05d42d89dd6a57ac13`。

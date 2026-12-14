@@ -34,3 +34,10 @@
 ## 说明
 
 模型卡上的评测数据属于上游模型作者公布的基准，不代表本项目浏览器移植在 Mate 80 上已经达到相同精度。实际速度、内存、识别准确率和兼容性必须经过本项目实机验收。
+
+
+## OpenCV.js 背景修复
+- 官方：https://opencv.org/ / https://docs.opencv.org/
+- 使用浏览器发行包：`@techstark/opencv-js@4.10.0-release.1`，上游 https://github.com/TechStark/opencv-js
+- 授权许可证：Apache-2.0（上游声明）；仓库已有 Apache-2.0 许可文本。
+- V0.3B.4 改用本机 Web Worker 加载该脚本并处理用户绘制的擦字蒙版；没有将原图发送至外部图像 API。
