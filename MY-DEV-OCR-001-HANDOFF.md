@@ -100,3 +100,11 @@ V0.3B.3 新增三个依次尝试的下载来源：
 - 新文件：`manyi-ai-text-mask.js`。保留 `vendor/opencv.js` 和原有 OpenCV Worker；不再要求用户一行一行涂抹。
 - 大面积手涂增加拦截，不修改原始图片及 IndexedDB；回退 V0.3B.7。
 - 开发部开展 Chromium 合成数据真实运算测试；03 测试检修部用用户原始漫画验证修复质量；06 总管区仅按已验证材料同步唯一 PROJECT_MASTER.md。
+
+
+## 12. V0.3B.8 发布/测试凭证（2026-12-14）
+- 代码修复提交 `d2c28487042ff28566b02409d72e8a118b8f3453`。
+- Chromium OpenCV 真实气泡模拟擦字 PASS：49197977613；原字被修复且合成图气泡边框/分格线保留。
+- Node OpenCV WebAssembly inpaint 回归 PASS：49197977696。
+- GitHub Pages V0.3B.8 部署 SUCCESS：49197976566。
+- 真实 Mate 80 图片效果、残留原文、中文嵌图和 PNG 导出待用户/03 测试检修部复核。禁止登记为已完成。

@@ -186,3 +186,10 @@
 - [ ] Chromium Worker 真实 OpenCV 修复该合成气泡：新旧两种模式都 PASS。
 - [ ] 真实 Mate 80 智能擦字候选：清除日文且不出现明显拖影。
 - [ ] 5 个真实气泡区域总体统计、中文嵌图、PNG 导出和 IndexedDB 恢复均正常。
+
+
+### V0.3B.8 CI 结果补充（2026-12-14）
+- GitHub Actions run 49197977613：Chromium Web Worker 实际加载固定版 OpenCV.js，手工单点 inpaint + OCR 白底气泡自动蒙版 inpaint 综合合成用例全部 PASS；验证文字黑点清除、气泡边框与横向分格线保留。
+- GitHub Actions run 49197977696：固定 OpenCV.js Node WebAssembly inpaint 回归 PASS。
+- GitHub Pages run 49197976566：V0.3B.8 部署 SUCCESS。
+- **Mate 80 真实漫画智能擦字尚未验收**。合成测试不能代替真实黑白漫画的复杂场景。
