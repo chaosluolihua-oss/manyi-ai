@@ -50,26 +50,48 @@ async function loadOrt() {
   ortReady = true;
 }
 
+// Only BubblePop has a verified digest. Keep the existing path for other resources.
+const BUBBLE_SHA256 = '6a3973677f55b4cac1618714e0565af5f41c9a2158068353abd98e115de4e319';
+async function verifyBubble(bytes) {
+  const digest = await crypto.subtle.digest('SHA-256', bytes);
+  const hex = Array.from(new Uint8Array(digest), x => x.toString(16).padStart(2, '0')).join('');
+  if (hex !== BUBBLE_SHA256) throw new Error('气泡模型完整性核对失败');
+}
+
 async function loadBytes(url, label) {
+  const pinned = url === BUBBLE_MODEL_URL;
+  if (pinned && !self.crypto?.subtle) throw new Error('浏览器无法校验气泡模型，请使用支持安全加密的 HTTPS 浏览器。');
   let cache = null;
   try {
     cache = await caches.open(CACHE_NAME);
     const saved = await cache.match(url);
     if (saved) {
-      sendProgress(label + '：使用本机缓存');
-      return await saved.arrayBuffer();
+      try {
+        const bytes = await saved.arrayBuffer();
+        if (pinned) await verifyBubble(bytes);
+        sendProgress(label + '：使用本机缓存');
+        return bytes;
+      } catch (error) {
+        if (pinned) {
+          try { await cache.delete(url); } catch {}
+          sendProgress(label + '：缓存校验失败，正在重新获取');
+        }
+      }
     }
   } catch (error) {
     // Cache API may be unavailable in private browsing; continue with a normal fetch.
   }
 
-  sendProgress(label + '：首次下载，请保持页面打开');
-  const response = await fetch(url, { mode: 'cors', cache: 'force-cache' });
+  sendProgress(label + '：正在下载，请保持页面打开');
+  const response = await fetch(url, { mode: 'cors', cache: pinned ? 'no-store' : 'force-cache', credentials: 'omit', referrerPolicy: 'no-referrer' });
   if (!response.ok) throw new Error(label + '下载失败：HTTP ' + response.status);
+  const copy = cache ? response.clone() : null;
+  const bytes = await response.arrayBuffer();
+  if (pinned) await verifyBubble(bytes);
   if (cache) {
-    try { await cache.put(url, response.clone()); } catch (error) {}
+    try { await cache.put(url, copy); } catch (error) {}
   }
-  return await response.arrayBuffer();
+  return bytes;
 }
 
 async function createSession(url, label) {

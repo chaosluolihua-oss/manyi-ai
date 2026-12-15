@@ -1,4 +1,4 @@
-# Third-party notices — 漫译 AI V0.3B.10-rc1
+# Third-party notices — 漫译 AI V0.3B.10-rc3
 
 本版本在运行时从上游仓库下载第三方模型与推理运行时；模型文件不打包进本仓库，浏览器首次使用时下载并缓存。
 
@@ -48,3 +48,9 @@
 - jpn、jpn_vert 从 https://tessdata.projectnaptha.com/4.0.0 加载。具体语言文件及间接依赖版权、摘要与再分发条件待核。
 - 漫画 OCR 上游模型卡列出 Manga109-s 数据集，见 https://huggingface.co/datasets/hal-utokyo/Manga109-s 。本应用不附带该漫画数据集。
 - 本候选版使用本站 vendor/opencv.js。系统字体候选包括 system-ui、-apple-system、Noto Sans CJK SC、Microsoft YaHei、sans-serif，不附带字体文件。
+
+### R2 文件核验范围
+
+- 备用 OCR 入口保持 jsDelivr 的 npm 发行版。SRI 参考 [cdnjs 同版本文件](https://github.com/cdnjs/cdnjs/blob/master/ajax/libs/tesseract.js/6.0.1/tesseract.min.js)，Git blob 为 `63f0bd4369eb2a4fea0cb697ebeca5a4f0433ba6`。仅核对主脚本。若实际响应不匹配则停止加载，不能取消校验后继续。此校验不覆盖其 Worker、Core 和语言包。
+- 语言包上游见 [Naptha 4.0.0](https://github.com/naptha/tessdata/tree/806cd9adc8c6e8abc11c782db1818c990576bebc/4.0.0) 及该提交的仓库许可。线上响应与上游逐件对应情况待核实。
+- BubblePop 的 SHA-256 根据上列固定提交中的模型文件计算，读取缓存和下载后都校验。此项不覆盖 PP-OCR、字典、ONNX Runtime 或 WASM。未新增第三方分发文件。
