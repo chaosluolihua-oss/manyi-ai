@@ -92,3 +92,9 @@ R2 沿用原命令，增加工具相邻目录、常用 SDK 变量、版本目录
 - R3 仅在开发分支 test/overlay-native-n1 的 a05aa47d 修改生成脚本，处理 EntryAbility 加载时同步异常和异步拒绝。默认仍不导出。确认 AGC 包名后可设置 N1_BUNDLE_NAME，再运行 sh native-probe/build.sh --export-unsigned。仅在当前工作区 native-probe/n1-output/ 留下 N1-api20-unsigned.hap 和 SHA256SUMS，供同任务后续步骤使用，不自动归档到外部。使用干净目录，已有输出时拒绝覆盖。源码导出 --source-only 仍为临时包名。回退参考开发分支 6d2fcc27。
 - 已用模拟 Hvigor 确认缺失、非法及不匹配包名被拒绝，默认清理、显式导出、校验和及防覆盖通过。R3 未真实编译。工具安装阶段 npm 报 1 high severity vulnerability，未确定具体依赖及影响，签名前核查工具链，禁止盲目强制升级或把私钥写入仓库和日志。
 - 下一步只核对已有 AGC 应用包名、调试证书及 Profile 是否覆盖设备和受限权限，不记录私钥或设备标识。无电脑安装通道仍待确认。未触发新构建或费用。
+
+## N1 · 2026-12-15 · 已核对开发者中心完整包名
+
+01 → 03、06，待同步。负责人提供的应用基础信息确认手机 HarmonyOS 应用包名与 12 月 11 日登记建议一致，和 R2 临时包名不同。R3 后续导出用已核对的 N1_BUNDLE_NAME，不沿用临时值。未上传账号截图、APP ID 或凭据。
+
+[华为受限权限说明](https://developer.huawei.com/consumer/cn/doc/doccenter-capabilities/restricted-permissions/)将 USE_FLOAT_BALL 的本地安装使用与发布申请分开，当前配置已声明。下一项先查有效调试证书、设备与调试 Profile，不提交发布，不重复构建。手机安装路径、工具链告警及真机权限仍待核实。
