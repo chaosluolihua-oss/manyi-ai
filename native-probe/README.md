@@ -84,3 +84,11 @@ R2 沿用原命令，增加工具相邻目录、常用 SDK 变量、版本目录
 - 本地从旧工程复现两个缺项，R2 工程通过引用检查。两项字段缺失与两项资源损坏均被拦截。导出源码 16 个文件和生成内容逐一相同。与 OpenHarmony 6.0 Release 声明核对闪控球方法和枚举。九项模拟包及错误退出场景通过，备用脚本校验通过。未在本地运行真实 Hvigor，不能据此认定 HAP、签名或真机通过。
 - [完整 Stage 源码](recovery/MY-OVERLAY-001-N1-R2.zip) 可通过 sh native-probe/build.sh --source-only 导出，无需云构建。临时包名 com.manyi.overlayprobe。替代旧文件的 [R2 单文件备份](recovery/N1-32069f04.sh) SHA-256 为 b1a425e62d70ceaead79fb635c755cd05733090231b62443cb88f4a4e2bdc997。仅在备用源已有授权时使用。
 - 待执行实际无签名构建。现有任务使用分支最新提交，不重跑旧提交，命令 sh native-probe/build.sh。日志应先见 N1_BUILD=API20_R2 与 N1_CONFIG=LAUNCH_RESOURCES_OK。只有真实 Hvigor 执行并校验产物后出现 N1_BUILD=UNSIGNED_HAP_OK API=20 才算完成。本次未触发付费或云构建。回退可恢复原 912abe65 的脚本，保留旧版故障说明。
+
+## N1 · 2026-12-15 · #20261215.7 无签名编译通过
+
+01 → 03、06，主账待同步。CodeArts 手机截图显示 test/n1-lite-ba9ababb @ 32069f04，启动资源检查、CompileArkTS、PackageHap、assembleHap 均成功，日志有 BUILD SUCCESSFUL 和 N1_BUILD=UNSIGNED_HAP_OK API=20。第 6 次错误关闭。精简分支保持此版本，不重复运行。R2 为临时工程（com.manyi.overlayprobe），校验后自动清理，未上传 HAP。无签名提示符合预期。不能据此判定已安装或获得闪控球权限。
+
+- R3 仅在开发分支 test/overlay-native-n1 的 a05aa47d 修改生成脚本，处理 EntryAbility 加载时同步异常和异步拒绝。默认仍不导出。确认 AGC 包名后可设置 N1_BUNDLE_NAME，再运行 sh native-probe/build.sh --export-unsigned。仅在当前工作区 native-probe/n1-output/ 留下 N1-api20-unsigned.hap 和 SHA256SUMS，供同任务后续步骤使用，不自动归档到外部。使用干净目录，已有输出时拒绝覆盖。源码导出 --source-only 仍为临时包名。回退参考开发分支 6d2fcc27。
+- 已用模拟 Hvigor 确认缺失、非法及不匹配包名被拒绝，默认清理、显式导出、校验和及防覆盖通过。R3 未真实编译。工具安装阶段 npm 报 1 high severity vulnerability，未确定具体依赖及影响，签名前核查工具链，禁止盲目强制升级或把私钥写入仓库和日志。
+- 下一步只核对已有 AGC 应用包名、调试证书及 Profile 是否覆盖设备和受限权限，不记录私钥或设备标识。无电脑安装通道仍待确认。未触发新构建或费用。
