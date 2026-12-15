@@ -75,3 +75,12 @@ R2 沿用原命令，增加工具相邻目录、常用 SDK 变量、版本目录
 - 恢复时先核对免费额度，原任务仅临时指定上述分支一次，命令仍为 `sh native-probe/build.sh`。若原网络仍不通，不反复重试。回退选 test/overlay-native-n1。
 - 同一输入生成的 [单文件备份](recovery/N1-ba9ababb.sh) SHA-256 为 `39556b39adb8236fc4642b7e680c659f90d80fe4c6a63772c5da728f07257205`。仅在已有免费且获准使用的华为侧代码源可用时，将该文件放在根目录，改用对应代码源并运行 `sh N1-ba9ababb.sh`。不能把它直接放在失败的 GitHub 检出步骤之后。仅免除 GitHub 源码下载，Hvigor 依赖可能仍需联网。不改变 GitHub 正式仓库，不开通其他服务。
 - 本地验证使用相同 Git 树模拟浅检出，另在空目录运行单文件，两者均将相同输入传至模拟 Hvigor 入口。损坏文件被校验拦截，临时目录清理通过。未接入用户 CodeArts 会话，未修改云端任务，未重跑云构建。待验证真实检出与无签名编译。
+
+## N1 · 2026-12-15 · #20261215.6 启动资源修复 R2
+
+01 → 03、06，主账待同步。精简分支 9fe6b255 已检出并进入 Hvigor，旧版在 entry/src/main/module.json5 的 abilities[0] 缺 startWindowIcon 和 startWindowBackground。此次未到 ArkTS 编译。修正此前只验证 JSON 语法、未检查启动资源引用的遗漏。
+
+- 已在原精简分支 test/n1-lite-ba9ababb 更新为 32069f04，同时同步开发分支的 build.sh。补齐启动图和背景色、Ability 图标与标签，校验落盘资源、入口、页面和权限。优先核验 outputs 中的无签名包，兼容目标 API 20 的数字和对应版本写法。未增加权限，未改页面、签名或正式应用。旧快照留作追溯，勿合并精简分支。
+- 本地从旧工程复现两个缺项，R2 工程通过引用检查。两项字段缺失与两项资源损坏均被拦截。导出源码 16 个文件和生成内容逐一相同。与 OpenHarmony 6.0 Release 声明核对闪控球方法和枚举。九项模拟包及错误退出场景通过，备用脚本校验通过。未在本地运行真实 Hvigor，不能据此认定 HAP、签名或真机通过。
+- [完整 Stage 源码](recovery/MY-OVERLAY-001-N1-R2.zip) 可通过 sh native-probe/build.sh --source-only 导出，无需云构建。临时包名 com.manyi.overlayprobe。替代旧文件的 [R2 单文件备份](recovery/N1-32069f04.sh) SHA-256 为 b1a425e62d70ceaead79fb635c755cd05733090231b62443cb88f4a4e2bdc997。仅在备用源已有授权时使用。
+- 待执行实际无签名构建。现有任务使用分支最新提交，不重跑旧提交，命令 sh native-probe/build.sh。日志应先见 N1_BUILD=API20_R2 与 N1_CONFIG=LAUNCH_RESOURCES_OK。只有真实 Hvigor 执行并校验产物后出现 N1_BUILD=UNSIGNED_HAP_OK API=20 才算完成。本次未触发付费或云构建。回退可恢复原 912abe65 的脚本，保留旧版故障说明。
