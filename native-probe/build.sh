@@ -3,18 +3,31 @@
 set -eu
 set +x
 cd "$(dirname "$0")"
-echo N1_BUILD=API20_R2
+echo N1_BUILD=API20_R3
 case "${1:-}" in
-    ""|--source-only) ;;
-    *) echo 'Expected no arguments or --source-only' >&2; exit 2 ;;
+    ""|--source-only|--export-unsigned) ;;
+    *) echo 'Expected no arguments, --source-only or --export-unsigned' >&2; exit 2 ;;
 esac
+bundle_name=com.manyi.overlayprobe
+export_dir=''
+if [ "${1:-}" = "--export-unsigned" ]; then
+    bundle_name=${N1_BUNDLE_NAME:?Set N1_BUNDLE_NAME to the verified application bundle name}
+    export_dir="$PWD/n1-output"
+    if [ -e "$export_dir" ] || [ -L "$export_dir" ]; then
+        echo N1_EXPORT_DIR_EXISTS >&2
+        exit 1
+    fi
+fi
 work=$(mktemp -d "$PWD/.n1-XXXXXXXX")
 trap 'rm -rf -- "$work"' EXIT
-python3 - "$work" <<'PY'
+python3 - "$work" "$bundle_name" <<'PY'
 import json, shutil, sys, re
 from xml.etree import ElementTree
 from pathlib import Path
 out = Path(sys.argv[1])
+bundle = sys.argv[2]
+if len(bundle)>128 or not re.fullmatch(r'[a-zA-Z][a-zA-Z0-9_]*(?:\.[a-zA-Z0-9_]+)+', bundle):
+    sys.exit('N1_INVALID_BUNDLE_NAME')
 def put(name, data):
     target = out / name
     target.parent.mkdir(parents=True, exist_ok=True)
@@ -34,7 +47,7 @@ put('build-profile.json5', dict(
         buildModeSet=[dict(name='debug'),dict(name='release')]),
     modules=[dict(name='entry', srcPath='./entry', targets=[dict(name='default', applyToProducts=['default'])])]))
 put('entry/build-profile.json5', dict(apiType='stageMode', targets=[dict(name='default')]))
-put('AppScope/app.json5', dict(app=dict(bundleName='com.manyi.overlayprobe', vendor='manyi',
+put('AppScope/app.json5', dict(app=dict(bundleName=bundle, vendor='manyi',
     versionCode=1, versionName='1.0.0', icon='$media:probeicon', label='$string:probe_name')))
 put('AppScope/resources/base/element/string.json', dict(string=[dict(name='probe_name',value='Manyi N1')]))
 put('AppScope/resources/base/media/probeicon.svg', '<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128"><circle cx="64" cy="64" r="56" fill="#147c88"/></svg>')
@@ -57,7 +70,15 @@ import { window } from '@kit.ArkUI';
 
 export default class EntryAbility extends UIAbility {
   onWindowStageCreate(stage: window.WindowStage): void {
-    stage.loadContent('pages/Index');
+    this.loadPage(stage);
+  }
+
+  private async loadPage(stage: window.WindowStage): Promise<void> {
+    try {
+      await stage.loadContent('pages/Index');
+    } catch (error) {
+      console.error('N1_PAGE_LOAD_FAILED');
+    }
   }
 }
 """)
@@ -94,7 +115,7 @@ PY
 if [ "${1:-}" = "--source-only" ]; then
     python3 - "$work" <<'PY'
 import shutil, sys
-shutil.make_archive('MY-OVERLAY-001-N1-R2', 'zip', sys.argv[1])
+shutil.make_archive('MY-OVERLAY-001-N1-R3', 'zip', sys.argv[1])
 PY
     echo N1_SOURCE_ONLY=READY
     exit 0
@@ -103,9 +124,9 @@ cd "$work"
 export npm_config_strict_ssl=true
 echo N1_STAGE=HVIGOR
 hvigorw --mode module -p product=default -p module=entry@default -p buildMode=debug assembleHap --no-daemon
-python3 - <<'PY'
+python3 - "$bundle_name" "$export_dir" <<'PY'
 from pathlib import Path
-import zipfile, json, sys
+import zipfile, json, sys, hashlib, shutil
 files = list(Path('entry/build').rglob('*-unsigned.hap'))
 outputs = [f for f in files if 'outputs' in f.parts]
 files = outputs or files
@@ -113,12 +134,24 @@ if len(files) != 1:
     sys.exit('N1_NO_UNIQUE_UNSIGNED_HAP')
 with zipfile.ZipFile(str(files[0])) as z:
     app = json.loads(z.read('module.json').decode())['app']
-    if app.get('bundleName') != 'com.manyi.overlayprobe':
+    if app.get('bundleName') != sys.argv[1]:
         sys.exit('N1_PACKAGE_MISMATCH')
     target = str(app.get('targetAPIVersion'))
     if target not in ('20', '60000020', '6.0.0.20', '6.0.0(20)'):
         sys.exit('N1_TARGET_API_MISMATCH='+target[:40])
     if z.getinfo('ets/modules.abc').file_size <= 0:
         sys.exit('N1_EMPTY_ARK_BYTECODE')
+    if z.testzip() is not None:
+        sys.exit('N1_INVALID_HAP_CRC')
+if sys.argv[2]:
+    dest = Path(sys.argv[2])
+    staging = Path('n1-staging')
+    staging.mkdir()
+    hap = staging/'N1-api20-unsigned.hap'
+    shutil.copyfile(files[0], hap)
+    digest = hashlib.sha256(hap.read_bytes()).hexdigest()
+    (staging/'SHA256SUMS').write_text(digest + '  ' + hap.name + '\n')
+    staging.rename(dest)
+    print('N1_EXPORT=native-probe/n1-output/' + hap.name + ' SHA256=' + digest)
 print('N1_BUILD=UNSIGNED_HAP_OK API=20')
 PY
