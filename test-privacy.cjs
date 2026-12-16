@@ -52,10 +52,10 @@ run(code);
   const storage={addAll:async a=>a.forEach(p=>cache.set(resolve(p),p)),match:async r=>cache.get(r.url)};
   const scope=resolve('./'), family='manyi-ai/shell/'+encodeURIComponent(scope)+'/';
   const names=['other','manyi-ai-models-v0.3B.0','manyi-ai-shell-v0.3B.9-r1',
-    'manyi-ai/shell/'+encodeURIComponent(resolve('../another/'))+'/old',family+'previous',family+'0.3B.10-rc5'];
+    'manyi-ai/shell/'+encodeURIComponent(resolve('../another/'))+'/old',family+'previous',family+'0.3B.10-rc6'];
   vm.runInNewContext(read('sw.js'),{
     self:{location:{href},registration:{scope},clients:{claim:noop},addEventListener:(k,f)=>ev[k]=f},URL,
-    caches:{open:async name=>{assert.equal(name,family+'0.3B.10-rc5');return storage;},
+    caches:{open:async name=>{assert.equal(name,family+'0.3B.10-rc6');return storage;},
       keys:async()=>names,delete:async k=>deleted.push(k)},
     fetch:async()=>{throw Error('offline')}
   });
