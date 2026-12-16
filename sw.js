@@ -1,6 +1,6 @@
 'use strict';
 const FAMILY='manyi-ai/shell/'+encodeURIComponent(self.registration.scope)+'/';
-const CACHE=FAMILY+'0.3B.10-rc4';
+const CACHE=FAMILY+'0.3B.10-rc5';
 const SHELL=['./','./index.html','./manifest.webmanifest','./icon.svg',
   './manyi-ai-vision-worker.js','./manyi-ai-inpaint-worker.js?v=0.3B.8',
   './manyi-ai-text-mask.js?v=0.3B.8','./manyi-ai-white-erase-worker.js?v=0.3B.5'];

@@ -1,4 +1,4 @@
-# Third-party notices — 漫译 AI V0.3B.10-rc4
+# Third-party notices — 漫译 AI V0.3B.10-rc5
 
 本版本在运行时从上游仓库下载第三方模型与推理运行时；模型文件不打包进本仓库，浏览器首次使用时下载并缓存。
 
