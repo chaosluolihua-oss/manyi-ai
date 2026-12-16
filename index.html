@@ -2,13 +2,14 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="base-uri 'none'; object-src 'none'; form-action 'none'; script-src-elem 'sha384-2eN2O6u/z4osFdQpRG9VnXq7x3SJ0NFTWS6oMYU7phHMUoyZRhJKCK1CU1u0R/by' https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/tesseract.min.js; worker-src 'self' blob:; script-src-attr 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#17665e">
 <meta name="description" content="漫译 AI：手机端漫画日文 OCR、中文校对、擦字修复与中文嵌图。">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
-<title>漫译 AI V0.3B.10-rc3</title>
+<title>漫译 AI V0.3B.10-rc4</title>
 <style>
 :root{font-family:system-ui,-apple-system,"Noto Sans CJK SC","Microsoft YaHei",sans-serif;color:#182b38;background:#eef2f4;color-scheme:light;--ink:#182b38;--muted:#586d78;--bg:#eef2f4;--card:#fff;--line:#d5dfe4;--accent:#17665e;--accent2:#e5f2ef;--danger:#a33c35;--warn:#805313;--shadow:0 2px 12px #1d384010}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink)}main{max-width:900px;margin:auto;padding:calc(12px + env(safe-area-inset-top)) 12px calc(38px + env(safe-area-inset-bottom))}header{padding:10px 3px 14px}h1{font-size:25px;margin:0;letter-spacing:.2px}h2{font-size:17px;margin:0 0 11px}h3{font-size:15px;margin:0 0 8px}.sub,small,.muted{color:var(--muted);font-size:12px;line-height:1.55}p{line-height:1.55;margin:7px 0}.version{display:inline-block;margin-left:7px;padding:3px 7px;border-radius:999px;background:var(--accent2);color:var(--accent);font-size:11px;font-weight:700;vertical-align:middle}.banner{background:#e8f1f5;border:1px solid #cddde5;padding:11px 12px;border-radius:12px;font-size:13px;line-height:1.55;margin:8px 0 12px}section,details{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:14px;margin:11px 0;box-shadow:var(--shadow)}summary{font-weight:700;cursor:pointer}label{display:block;font-size:13px;color:var(--muted);margin:9px 0 4px}input,textarea,select,button{font:inherit;border:1px solid var(--line);border-radius:10px;padding:10px;min-width:0}input,textarea,select{width:100%;background:#fff;color:var(--ink)}textarea{resize:vertical;min-height:68px;line-height:1.5}button{cursor:pointer;background:var(--accent);color:#fff;border:0;font-weight:650;min-height:42px}button.secondary{background:#edf2f3;color:var(--ink);border:1px solid var(--line)}button.danger{background:#fff0ef;color:var(--danger);border:1px solid #f0cbc7}button:disabled{opacity:.45;cursor:default}.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}.row>*{flex:1 1 130px}.row .fixed{flex:0 0 auto}.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.status{white-space:pre-wrap;font-size:13px;line-height:1.5;min-height:22px;overflow-wrap:anywhere;margin-top:8px}.status.error{color:var(--danger)}.status.ok{color:#17665e}.canvasWrap{background:#dce5e8;border:1px solid var(--line);border-radius:12px;overflow:hidden;position:relative}canvas{width:100%;height:auto;display:block;touch-action:pan-y;max-height:62vh;object-fit:contain}.toolrow{display:flex;gap:7px;flex-wrap:wrap;margin:9px 0}.toolrow button{flex:1 1 100px}.toolrow button.active{outline:2px solid #17665e;outline-offset:1px;background:#0e514a}.region{border:1px solid var(--line);border-radius:12px;padding:11px;margin-top:10px}.region.selected{border:2px solid var(--accent);background:#f5fbf9}.regionHead{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}.regionHead button{padding:6px 9px;font-size:12px;min-height:34px}.region textarea{min-height:54px}.pill{display:inline-block;background:#edf2f3;border-radius:999px;padding:3px 8px;font-size:11px;color:#536879}.warning{color:var(--warn)}.progress{width:100%;height:7px;margin-top:7px;accent-color:var(--accent)}.resultCanvas{background:#e7ecee}.hidden{display:none!important}.keynote{font-size:12px;color:var(--muted);line-height:1.55}.foot{font-size:11px;color:var(--muted);text-align:center;padding:12px 0}.checkline{display:flex;gap:8px;align-items:flex-start;font-size:12px;color:var(--muted)}.checkline input{width:auto;margin-top:3px}.rangeLine{display:flex;gap:10px;align-items:center}.rangeLine input{flex:1}.rangeLine output{min-width:34px;text-align:right;font-size:12px}.actionBar{position:sticky;bottom:0;z-index:3;background:#eef2f4eF;padding:8px 0 calc(8px + env(safe-area-inset-bottom));backdrop-filter:blur(10px)}@media(min-width:700px){main{padding:24px 22px 48px}.columns{display:grid;grid-template-columns:1.1fr .9fr;gap:12px}.columns section{margin:0}.canvasWrap canvas{max-height:680px}.actionBar{position:static;background:transparent;backdrop-filter:none;padding:0}}@media(prefers-color-scheme:dark){:root{color-scheme:dark;--ink:#ecf0f3;--muted:#b3c2ca;--bg:#142129;--card:#21313a;--line:#415660;--accent:#238579;--accent2:#24433e;--shadow:0 2px 12px #0003}input,textarea,select{background:#182a33;color:var(--ink)}.banner{background:#1e3440;border-color:#36515e}button.secondary{background:#2a3b44;color:var(--ink);border-color:var(--line)}button.danger{background:#432c2c;color:#ffb7b0;border-color:#69413e}.region.selected{background:#1c3834}.canvasWrap{background:#192a32}.actionBar{background:#142129eF}.pill{background:#30424b;color:#d2dde2}.resultCanvas{background:#1b2b33}}
@@ -17,7 +18,7 @@
 <body>
 <main>
 <header>
-  <h1>漫译 AI <span class="version">V0.3B.10-rc3</span></h1>
+  <h1>漫译 AI <span class="version">V0.3B.10-rc4</span></h1>
   <p class="sub">手机端漫画翻译 · 本地 OCR · 本机校对 · 擦字修复 · 中文嵌图</p>
 </header>
 <div class="banner"><strong>本地优先</strong> · 图片、识别、修复和嵌图在设备上处理。在线翻译仅在逐次确认后提交文字。请勿输入密钥。
@@ -83,7 +84,7 @@
 
 <section>
   <h2>03 翻译与隐私</h2>
-  <p>先预览，再确认发送。直译和润色分别计费。取消润色仍保留直译。未绑定时可在本机预览或手动校对。</p>
+  <p>先预览，再确认发送。直译和润色分别计费。取消润色仍保留直译。已绑定可在线翻译。没有中转时可在预览里复制任务、粘贴结果。不要粘贴任何密钥。</p>
   <details><summary>在线翻译设备 · 绑定或解除</summary>
   <p>仅使用自己管理的中转。中转及 DeepSeek 会处理所选文字。中转核对签名并记录调用计数、时间和随机编号。请勿提交私人资料。更换主机将生成新签名。</p>
   <label for="relayHost">中转主机名</label><input id="relayHost" autocomplete="off" placeholder="manyi-translation.你的子域.workers.dev">
@@ -100,9 +101,14 @@
   <label>预览范围<select id="scopeRows"><option value="one">仅选中区域</option><option value="all">所有有原文的区域</option></select></label>
   <label><input type="checkbox" style="width:auto" id="withNotes" autocomplete="off"> 包含会话名、人物备注、说话人和口吻</label>
   <div class="row"><button id="translateBtn">直译并润色</button><button id="polishBtn" class="secondary">仅润色</button></div>
-  <dialog id="payloadDialog" style="width:min(90%,480px);border:0;border-radius:12px"><strong>发送前核对 · 尚未发送</strong>
-  <pre id="payloadText" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:55vh;overflow:auto"></pre>
-  <p>可长按选择文字。复制后剪贴板可能跨设备同步，请先检查隐私。</p><button type="button" id="sendTranslation">继续确认发送</button><form method="dialog"><button>取消，关闭预览</button></form></dialog>
+  <dialog id="payloadDialog" style="max-height:86vh;overflow:auto;width:min(90%,480px);border:0;border-radius:12px"><strong>发送前核对 · 尚未发送</strong>
+  <pre id="payloadText" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:27vh;overflow:auto"></pre>
+  <p>在线发送需已绑定中转。也可复制上方内容到自选翻译工具，再贴回 JSON。对方将看到所复制的文字，剪贴板可能同步。</p>
+  <button id="copyTask" type="button" class="secondary">复制翻译任务</button>
+  <label for="pasteReply">粘贴返回的 JSON（不要粘贴密钥）</label>
+  <textarea id="pasteReply" rows="3" autocomplete="off" spellcheck="false" maxlength="200000"></textarea>
+  <p role="status" id="importHint" style="white-space:pre-wrap;overflow-wrap:anywhere"></p>
+  <button type="button" id="applyReply" class="secondary">核对并填入译文</button><button type="button" id="sendTranslation">继续确认发送</button><button id="cancelTask" type="button">取消，关闭预览</button></dialog>
 
 </section>
 
@@ -148,7 +154,7 @@
 <p>离线白底擦字须先成功缓存网页。首次加载通用修复组件或识别模型仍需联网。离线可用性取决于设备保留的资源。</p>
   <p>擦字修复依赖 OpenCV inpaint，适合小范围文字清除；复杂人物线稿、纹理和大面积背景仍可能出现瑕疵。请先预览再下载，原始导入图片不会被覆盖。</p>
 </details>
-<div class="foot">漫译 AI · MY-DEV-OCR-001 · V0.3B.10-rc3 · 本地优先</div>
+<div class="foot">漫译 AI · MY-DEV-OCR-001 · V0.3B.10-rc4 · 本地优先</div>
 </main>
 <script>
 'use strict';
@@ -728,27 +734,103 @@ $('forgetDevice').onclick=async()=>{
   finally{setBusy(false);}
 };
 if(typeof indexedDB!=='undefined')getDevice().then(describeDevice).catch(()=>{});
+function clearTransfer(){
+  $('pasteReply').value='';
+  $('importHint').textContent='';
+}
+function rowState(r){
+  return JSON.stringify([r.id,r.original,r.literal,r.translation,r.speaker,r.style,r.direction,r.type]);
+}
+function currentTask(job){
+  return job.rows.every((r,i)=>regions.includes(r)&&
+    rowState(r)===job.snapshot[i]);
+}
+function writeTranslation(job,values){
+  const {rows,stage}=job;
+  rows.forEach((r,i)=>{
+    if(stage===1){r.literal=values[i];r.translation='';}
+    else r.translation=values[i];
+    r.review=stage===1?'直译完成，待润色':'润色完成，待校对';
+  });
+  renderRegionList();
+  if(cleanReady)renderEmbedded();
+}
+function credentialLike(v){return /(?:sk-[a-z0-9_-]{16,}|Bearer\s+[a-z0-9._-]{12,}|-----BEGIN [A-Z ]*PRIVATE KEY-----)/i.test(v);}
+document.addEventListener?.('paste',event=>{
+  const input=event.target;
+  if(!['INPUT','TEXTAREA'].includes(input?.tagName))return;
+  const text=event.clipboardData?.getData('text/plain');
+  if(text&&credentialLike(text)){
+    event.preventDefault();
+    const msg='已拦截疑似密钥，未粘贴。请只粘贴翻译内容。';
+    if($('payloadDialog').open)$('importHint').textContent=msg;
+    else setStatus(msg,'error');
+  }
+});
+$('copyTask').onclick=async()=>{
+  const job=pendingTranslation;
+  if(!job||busy||!currentTask(job))return;
+  const hint=$('importHint');
+  try{
+    await navigator.clipboard.writeText($('payloadText').textContent);
+    if(job===pendingTranslation)hint.textContent='已复制。将翻译结果粘贴到上方输入框。';
+  }catch{if(job===pendingTranslation)hint.textContent='请长按上方任务文字手动复制。';}
+};
+$('applyReply').onclick=()=>{
+  const job=pendingTranslation,hint=$('importHint');
+  if(!job||busy)return;
+  if(!currentTask(job))return hint.textContent='内容已改变，请关闭后重新预览。';
+  const text=$('pasteReply').value.trim();
+  const field=job.stage===1?'literal':'translation';
+  let values;
+  try{
+    if(text.length>200000||credentialLike(text))throw Error();
+    const reply=JSON.parse(text.replace(/^```(?:json)?\s*([\s\S]*?)\s*```$/i,'$1'));
+    values=validateReply(reply.items,job.rows,field);
+  }catch{
+    $('pasteReply').value='';
+    hint.textContent='未填入。请核对 JSON、编号和 '+field+' 字段，移除疑似密钥。';
+    return;
+  }
+  if(!confirm((job.stage===1?'替换直译并清除对应旧润色稿？':'替换对应润色稿？')+' 共 '+values.length+' 条。仅在本机填入。\\n'+values.map((v,i)=>(i+1)+'. '+v.slice(0,80)).join('\\n')))return;
+  pendingTranslation=null;
+  clearTransfer();
+  closeTask();
+  writeTranslation(job,values);
+  setStatus(job.stage===1?'直译已填入。可点“仅润色”继续。':'润色已填入，可校对后嵌图。','ok');
+};
 function validateReply(items,rows,field){
-  if(!Array.isArray(items)||items.length!==rows.length)throw Error();
+  if(!Array.isArray(items)||items.length!==rows.length||new Set(rows.map(r=>r.id)).size!==rows.length)throw Error();
   return rows.map(row=>{
     const value=items.find(x=>x.id===row.id)?.[field];
-    if(typeof value!=='string'||!value.trim()||value.length>6000)throw Error();
+    if(typeof value!=='string'||!value.trim()||value.length>6000||credentialLike(value))throw Error();
     return value.trim();
   });
 }
 async function sendTranslation(){
   const job=pendingTranslation;
   if(!job||busy)return;
+  if($('pasteReply').value.trim())return $('importHint').textContent='已有粘贴内容，请先核对填入或清空，避免重复计费。';
+  if(!currentTask(job))return $('importHint').textContent='内容已改变，请重新预览。';
   pendingTranslation=null;
   const {rows,stage,payload}=job;
   // Reset synchronously so a delayed dialog close cannot opt the next stage in.
   $('withNotes').checked=false;
-  if($('payloadDialog').open)$('payloadDialog').close();else $('payloadDialog').onclose();
+  closeTask();
   setBusy(true);
   let next=false;
   try{
-    const pair=await getDevice();
-    if(!pair)return setStatus('请先在“在线翻译设备”绑定自己的中转。未发送。','error');
+    let pair;try{pair=await getDevice();}catch{pair=null;}
+    if(!pair){
+      if(currentTask(job)){
+        pendingTranslation=job;
+        openTask(job);
+        $('importHint').textContent='没有可用绑定。未联网发送，可复制任务并粘贴结果。';
+      }
+      return setStatus('没有可用绑定。未发送，可复制任务或手动校对。','error');
+    }
+    if(!/^[a-z0-9-]{1,63}\.[a-z0-9-]{1,63}\.workers\.dev$/.test(pair.host))return setStatus('中转地址无效，未发送。','error');
+    if(!currentTask(job))return setStatus('内容已改变，未发送。','error');
     const url='https://'+pair.host+'/translate';
     if(!confirm('向 '+pair.host+' 和 DeepSeek 发送刚预览的 '+rows.length+' 条文字？将覆盖对应'+
       (stage===1?'直译并清除对应旧润色稿':'润色稿')+'，API 可能收费。'))return setStatus('本阶段已取消，未发送。');
@@ -767,12 +849,9 @@ async function sendTranslation(){
       if(!res.ok)return setStatus(({400:'请核对时间、条数及文本长度。',403:'设备签名未通过，请检查绑定。',413:'请求过大，请分批。',429:'重复请求或已达调用限制。',503:'中转尚未配置完成。'})[res.status]||'翻译服务未返回完整结果，请先核对用量。','error');
       values=validateReply((await res.json()).items,rows,field);
     }finally{clearTimeout(timer);}
-    if(rows.some((r,i)=>!regions.includes(r)||r.original!==payload.items[i].original||
-      (stage===2&&r.literal!==payload.items[i].literal)))return setStatus('文字已变化，未覆盖当前内容。','error');
-    rows.forEach((r,i)=>{r[field]=values[i];if(stage===1)r.translation='';r.review=stage===1?'直译完成，待润色':'润色完成，待校对';});
-    renderRegionList();
+    if(!currentTask(job))return setStatus('文字已变化，未覆盖当前内容。','error');
+    writeTranslation(job,values);
     next=stage===1;
-    if(cleanReady)renderEmbedded();
     setStatus(next?'直译已保留。请复核后单独确认润色。':'润色完成，请校对后嵌图。','ok');
   }catch{setStatus('无法完成请求，未自动重试。如已发送请先核对用量。','error');}
   finally{setBusy(false);}
@@ -787,19 +866,38 @@ function previewTranslation(stage){
   if(!rows.length)return setStatus('请选择有原文的区域，或调整预览范围。','error');
   if(stage===2&&rows.some(r=>!r.literal.trim()))return setStatus('请先填写所选区域的直译。','error');
   if(rows.length>30||rows.reduce((sum,r)=>sum+r.original.length,0)>6000)return setStatus('单次最多 30 条、6000 个原文字符，请分批。','error');
+  if(new Set(rows.map(r=>r.id)).size!==rows.length)return setStatus('气泡编号重复，未发送。','error');
   const items=rows.map((r,i)=>({id:r.id,order:i+1,original:r.original,direction:r.direction,type:r.type,
     ...(context?{speaker:r.speaker,style:r.style}:{}),...(stage===2?{literal:r.literal}:{})}));
   const payload={items,...(context?{comic:$('comicName').value,roleNotes:$('roleNotes').value}:{})};
-  pendingTranslation={rows,stage,payload};
+  if(credentialLike(JSON.stringify(payload)))return setStatus('发现疑似密钥，请移除后再预览。未发送。','error');
+  clearTransfer();
+  const snapshot=rows.map(rowState);
+  pendingTranslation={rows,stage,payload,snapshot};
+  openTask(pendingTranslation);
+}
+function openTask({stage,payload}){
   $('sendTranslation').textContent=stage===1?'确认直译及费用':'确认润色及费用';
   $('payloadText').textContent=(stage===1?STAGE1:STAGE2)+'\n'+JSON.stringify(payload,null,2);
-  if(typeof $('payloadDialog').showModal==='function')$('payloadDialog').showModal();
-  else{if(confirm($('payloadText').textContent+'\n继续确认发送？'))sendTranslation();else $('payloadDialog').onclose();}
+  const dlg=$('payloadDialog');
+  if(typeof dlg.showModal==='function'){if(!dlg.open)dlg.showModal();}
+  else{dlg.style.display='block';dlg.style.position='fixed';dlg.style.top='4vh';dlg.style.zIndex='100';dlg.open=true;}
+  dlg.scrollTop=0;
 }
+function closeTask(){
+  const dlg=$('payloadDialog');
+  if(dlg.open&&typeof dlg.close==='function')dlg.close();
+  else if(typeof dlg.showModal!=='function'){dlg.style.display='none';dlg.open=false;}
+  dlg.onclose();
+}
+$('cancelTask').onclick=closeTask;
+if(typeof $('payloadDialog').showModal!=='function')$('payloadDialog').style.display='none';
 $('translateBtn').onclick=()=>previewTranslation(1);
 $('polishBtn').onclick=()=>previewTranslation(2);
-$('payloadDialog').onclose=()=>{if($('payloadDialog').open)return;pendingTranslation=null;$('payloadText').textContent='';$('withNotes').checked=false;};
+$('payloadDialog').onclose=()=>{if($('payloadDialog').open)return;clearTransfer();pendingTranslation=null;$('payloadText').textContent='';$('withNotes').checked=false;};
 function resetScope(){
+  if($('payloadDialog').open)closeTask();
+  clearTransfer();
   pendingTranslation=null;
   $('withNotes').checked=false;$('scopeRows').value='one';
   $('payloadText').textContent='';$('comicName').value='';$('roleNotes').value='';
@@ -850,7 +948,15 @@ function canvasBlob(canvas,type='image/png'){return new Promise((resolve,reject)
 function openDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB_NAME,DB_VERSION);req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains(DB_STORE))db.createObjectStore(DB_STORE,{keyPath:'id'});};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error||new Error('IndexedDB 打开失败。'));});}
 async function dbPut(record){const db=await openDB();return new Promise((resolve,reject)=>{const tx=db.transaction(DB_STORE,'readwrite');tx.objectStore(DB_STORE).put(record);tx.oncomplete=()=>{db.close();resolve();};tx.onerror=()=>{db.close();reject(tx.error||new Error('本机保存失败。'));};});}
 async function dbGet(id){const db=await openDB();return new Promise((resolve,reject)=>{const tx=db.transaction(DB_STORE,'readonly');const req=tx.objectStore(DB_STORE).get(id);req.onsuccess=()=>{db.close();resolve(req.result||null);};req.onerror=()=>{db.close();reject(req.error||new Error('本机读取失败。'));};});}
+function blockSensitiveProject(){
+  if(!credentialLike(JSON.stringify([regions,originalName,$('comicName').value,$('roleNotes').value])))return false;
+  const message='项目文字或文件名含疑似密钥。请移除后再保存或导出。';
+  $('storageStatus').textContent=message;
+  setStatus(message,'error');
+  return true;
+}
 $('saveProjectBtn').onclick=async()=>{
+  if(blockSensitiveProject())return;
   if(busy)return;
   if(!imageLoaded){$('storageStatus').textContent='请先导入图片。';return;}
   try{
@@ -938,7 +1044,7 @@ $('restoreProjectBtn').onclick=async()=>{
   }catch{$('storageStatus').textContent='恢复失败，请检查本机存储和图片格式。';}
   finally{if(url)URL.revokeObjectURL(url);setBusy(false);}
 };
-$('exportJsonBtn').onclick=()=>{if(!confirm('校对 JSON 包含原文、译文、会话名和人物备注。确认导出？'))return;const payload={app:'漫译 AI',version:'0.3B.10-rc3',comic:$('comicName').value,exportedAt:new Date().toISOString(),image:imageLoaded?{width:baseCanvas.width,height:baseCanvas.height}:null,regions:regions.map((r,i)=>({...r,order:i+1})),notes:$('roleNotes').value};const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json;charset=utf-8'});downloadBlob(blob,'manyi-ai-proofread.json');$('storageStatus').textContent='已导出校对 JSON，分享前请检查备注。';};
+$('exportJsonBtn').onclick=()=>{if(blockSensitiveProject())return;if(!confirm('校对 JSON 包含原文、译文、会话名和人物备注。确认导出？'))return;const payload={app:'漫译 AI',version:'0.3B.10-rc4',comic:$('comicName').value,exportedAt:new Date().toISOString(),image:imageLoaded?{width:baseCanvas.width,height:baseCanvas.height}:null,regions:regions.map((r,i)=>({...r,order:i+1})),notes:$('roleNotes').value};const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json;charset=utf-8'});downloadBlob(blob,'manyi-ai-proofread.json');$('storageStatus').textContent='已导出校对 JSON，分享前请检查备注。';};
 
 async function loadImageFile(file){if(!file||busy)throw Error('操作进行中');if(file.size>MAX_FILE_BYTES)throw new Error('图片超过 25 MB，请先压缩或裁剪。');const url=URL.createObjectURL(file);setBusy(true);try{const img=new Image();img.src=url;await img.decode();let w=img.naturalWidth,h=img.naturalHeight;const scale=Math.min(1,Math.sqrt(MAX_PIXELS/(w*h)),MAX_SIDE/Math.max(w,h));if(scale<1){w=Math.max(1,Math.round(w*scale));h=Math.max(1,Math.round(h*scale));}resetScope();$('storageStatus').textContent='当前图片尚未保存。';resizeWorkCanvases(w,h);baseCtx.drawImage(img,0,0,w,h);imageLoaded=true;regions=[];selectedId=null;manualBoxHistory=[];originalName=(file.name||'manga-image').replace(/\.[^.]+$/,'').slice(0,80);$('imageInfo').textContent=`已导入 ${file.name||'图片'} · 工作尺寸 ${w} × ${h}${scale<1?'（已缩小以适配手机内存）':''}。`;redrawSource();renderRegionList();resultView.width=w;resultView.height=h;rctx.drawImage(baseCanvas,0,0);setStatus('图片导入完成。可开始框选气泡或 OCR。','ok');}finally{URL.revokeObjectURL(url);setBusy(false);}}
 $('fileInput').onchange=async e=>{try{await loadImageFile(e.target.files?.[0]);}catch(err){setStatus('图片导入失败：'+err.message,'error');}finally{e.target.value='';}};
