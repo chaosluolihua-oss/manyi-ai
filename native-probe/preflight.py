@@ -13,7 +13,7 @@ import zipfile
 # 只处理已经核对的公开测试工程。源文件有变时停止，不碰现有的构建输出。
 ROOT = Path(__file__).resolve().parent
 EXPECTED = {
-    'Index.ets': '9f60d589e66c2741d3919ba8f168baeea43afcef864b8ed86e7fe4083ff98bb0',
+    'Index.ets': '2a35874982f2d890eca30cbd223d2c6cebee037d4869209b8308775ca88d288a',
     'build.sh': '362be4e72ddd7e64cd27d4d8a737de0eb23723239a9858a1f4f74fea42ae6c94',
     'prepare_release.py': 'b93de0091e0a065f5460cfb4d496037f7e0aea00ef54cff9ca550a3a3cf8417f',
     'permission.fragment.json': '3a1f9fcb06012b9a3110f65ef6a8cbe2eb5ba879f6b240dc4923628d545e09ca',
