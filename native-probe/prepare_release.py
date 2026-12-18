@@ -50,14 +50,43 @@ def prepare(work):
     return project
 
 
+# 仅适用于 N1 小型验证工程。在读取内容之前先核对两层目录，限制解压资源消耗。
+# 这里筛查常见签名材料和环境配置文件名，不能判断任意文件内容是否含有秘密。
+def check_entries(z, limit, inner=False):
+    entries = z.infolist()
+    require(len(entries) <= 512, 'too many entries')
+    require(sum(entry.file_size for entry in entries) <= limit, 'unpacked size exceeded')
+    seen = set()
+    extensions = ('.p12', '.pfx', '.pem', '.key', '.jks', '.p7b', '.cer', '.csr', '.env',
+                  '.keystore', '.pkcs12', '.p8', '.der', '.app')
+    for entry in entries:
+        name = entry.filename.casefold()
+        require(entry.orig_filename == entry.filename, 'invalid filename')
+        require(name not in seen, 'ambiguous filename')
+        seen.add(name)
+        require(not name.startswith('/') and '\\' not in name and '..' not in name
+                and ':' not in name, 'invalid path')
+        require(not entry.flag_bits & 1 and entry.compress_type in
+                (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED), 'unsupported zip format')
+        require((entry.external_attr >> 16) & 0o170000 != 0o120000, 'unexpected link')
+        leaf = name.rstrip('/').split('/')[-1]
+        require(not leaf.endswith(extensions) and not leaf.startswith('.env.'), 'blocked material')
+        if name.endswith('.hap'):
+            require(not inner and entry.filename.endswith('.hap'), 'unexpected module')
+    require(z.testzip() is None, 'damaged archive')
+
+
 # 输入 APP 文件路径或可读的压缩包对象。检查失败就抛出异常，通过时无返回值。
 # 这里只检查结构和部分字段，不能证明签名有效、字节码可运行或手机能安装。
 def verify(archive):
     with zipfile.ZipFile(archive) as app:
         # 当前工程只有一个应用模块。先检查外层 APP，再打开里面的 HAP 模块包。
+        check_entries(app, 524288)
         haps = [p for p in app.namelist() if p.endswith('.hap')]
-        require(len(haps) == 1 and app.testzip() is None, 'expected one intact HAP')
+        require(len(haps) == 1, 'expected one intact HAP')
         with zipfile.ZipFile(io.BytesIO(app.read(haps[0]))) as hap:
+            check_entries(hap, 4194304, inner=True)
+            require(hap.getinfo('module.json').file_size <= 65536, 'oversized descriptor')
             info = json.loads(hap.read('module.json'))
             require(info['app']['bundleName'] == BUNDLE, 'bundle mismatch')
             # 同一目标 API 版本可能有不同写法，以下只接受预期的 API 20 表示。
@@ -67,7 +96,7 @@ def verify(archive):
             require(info['app'].get('debug', False) is False, 'debug build')
             require([p['name'] for p in info['module']['requestPermissions']] ==
                     [PERMISSION], 'permission mismatch')
-            require(hap.getinfo('ets/modules.abc').file_size > 0 and hap.testzip() is None,
+            require(hap.getinfo('ets/modules.abc').file_size > 0,
                     'damaged or missing bytecode')
 
 
@@ -92,12 +121,20 @@ def main():
         # 只接受唯一的未签名产物，避免拿错文件。检查通过后才创建输出目录。
         files = list((project / 'build/outputs').rglob('*-unsigned.app'))
         require(len(files) == 1, 'expected exactly one unsigned APP')
-        verify(files[0])
+        # 只读取工程输出目录内的常规文件。校验与导出共用同一份数据，避免二次读取时内容变化。
+        source = files[0]
+        require(source.is_file() and not source.is_symlink()
+                and project.resolve() in source.resolve().parents, 'invalid output location')
+        with source.open('rb') as stream:
+            data = stream.read(524289)
+        require(len(data) <= 524288, 'N1 archive too large')
+        verify(io.BytesIO(data))
         dest.mkdir()
         out = dest / 'Manyi-N1-unsigned.app'
-        shutil.copyfile(files[0], out)
+        with out.open('xb') as target:
+            target.write(data)
         # 生成 SHA-256 校验值供复制后比对。它不能代替开发者签名。
-        digest = hashlib.sha256(out.read_bytes()).hexdigest()
+        digest = hashlib.sha256(data).hexdigest()
         (dest / 'SHA256SUMS').write_text(digest + '  ' + out.name + '\n')
         print('UNSIGNED ONLY', out, digest)
 
