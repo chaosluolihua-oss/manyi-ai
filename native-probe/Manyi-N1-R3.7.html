@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>漫译 AI · N1 离线取包检查</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f1;color:#192f30;font:16px/1.65 system-ui,sans-serif}
+main{max-width:580px;margin:auto;padding:32px 18px}header{display:flex;justify-content:space-between;align-items:center}
+b{color:#076557}small{font-size:13px}h1{font-size:28px;letter-spacing:-1px;margin:30px 0 0}
+p{margin:8px 0 18px;color:#48605e}section{padding:20px;border-radius:20px;background:white;border:1px solid #dde4de}
+button,a{font:inherit;cursor:pointer;text-align:center;border-radius:12px;border:0;text-decoration:none;padding:13px;width:100%;color:white;background:#096254;display:block}
+[hidden]{display:none!important}#clear{background:transparent;color:#38615d;padding:10px}
+#status{margin-top:16px;padding:14px;border-radius:12px;background:#eef5f3;overflow-wrap:anywhere}
+#status.bad{color:#8b3513;background:#fff0e6}code{display:block;font-size:13px;overflow-wrap:anywhere;margin:12px 0}
+aside{font-size:14px;color:#49605c;margin:22px 4px}summary{cursor:pointer;font-weight:bold}
+input[type=password],input[type=text],input[type=file]{width:100%;padding:10px;min-width:0;box-sizing:border-box;margin:6px 0 12px;border:1px solid #c3d0cd;border-radius:9px}
+button:disabled{opacity:.55}#kit,details{padding:12px;background:#f4f6f1;margin:12px 0;border-radius:10px}#kit{background:#fff4df}
+#reveal{color:#654310;background:none;padding:2px 0 10px}
+</style>
+<main>
+<header><b>漫译 AI　/　N1</b><small>离线工具 · R3.7</small></header>
+<h1>取回并检查测试包</h1>
+<p>在本机读取文件，无需登录。只用于闪控球公开样例。</p>
+<section>
+<label><input id="backup" checked type="checkbox" autocomplete="off"> 切换页面前，创建加密备份（可选）</label>
+<button id="generate" style="margin:12px 0">生成临时取包码</button>
+<div id="kit" hidden>
+<b>1　下载加密备份</b>
+<a id="export" download="Manyi-N1-recovery.json">保存备份文件</a>
+<b>2　单独保存下方恢复码</b>
+<input id="secret" type="password" readonly autocomplete="off" aria-label="私密恢复码">
+<button id="reveal">显示或隐藏恢复码</button>
+请将恢复码放在自己的密码管理器中，与文件分开。不要截图、发送或填入云端。未确认保存前不要关页。</div>
+<details><summary>恢复上次的取包码</summary>
+只选本工具生成的 JSON 文件。无需证书或签名密码。
+<input id="recovery" type="file" accept=".json" aria-label="加密备份">
+<input id="code" type="password" autocomplete="off" placeholder="输入配套的 64 位恢复码">
+<button id="resume">在本机恢复</button></details>
+<div id="cloud" hidden>
+<b>华为云 · 单次加密构建</b>
+<p>先保存备份和恢复码。只使用独立测试任务，选分支 <strong>test/n1-cloud-r37</strong>。核对剩余额度，关闭自动触发，移除测试副本中的上传步骤。保留原任务。</p>
+<p>在「HarmonyOS构建」选 6.0.0 API20，把下面整行粘贴到命令框。仅含公开取包码。不要粘贴恢复码。</p>
+<textarea id="command" readonly style="width:100%;height:100px" aria-label="加密构建命令"></textarea>
+<button id="copy">复制构建命令</button><p id="note" role="status"></p>
+<p>完成后，核对云端任务分支和提交，在构建页面复制 N1_SHA256= 后的 64 位字符。下载该步日志，回这里粘贴指纹并选择文件。看到 N1_STOP 就停止，不要反复运行。</p>
+</div>
+<b>公开取包码</b>
+<textarea id="pub" hidden readonly style="width:100%;height:90px" aria-label="临时公钥"></textarea>
+<p>未备份时请保留本页。直接检查 .app 无需生成取包码。</p>
+<label for="expected">构建记录中的 SHA-256（取包时必填）</label>
+<input type="text" autocomplete="off" spellcheck="false" maxlength="64" id="expected" placeholder="从独立确认的构建记录复制 64 位指纹" style="width:100%;padding:10px;margin:6px 0 16px;border:1px solid #9baeb0;border-radius:8px">
+<input type="file" id="file" hidden accept=".log,.txt,.app,.zip">
+<button id="pick">选择日志或测试包</button>
+<div id="status" role="status">支持带 MYN3 加密标记的日志、单份日志压缩包，或直接检查 .app 文件。旧构建日志无法补回应用包。</div>
+<code id="hash"></code>
+<a id="save" download="Manyi-N1-unsigned.app" hidden>保存未签名测试包</a>
+<button id="clear">清除本页结果</button>
+<button id="forget" style="background:#804730">清除本页的取包信息</button></section>
+<aside><b>请勿选择证书、私钥或密码文件。</b> 只检查文件结构和部分配置，不验证签名、来源或手机运行效果。请勿安装来源不明的包。
+<details><summary>文件限制和隐私</summary>日志最多 8 MiB，测试包最多 256 KiB。仅支持常见 ZIP 格式。网页不上传、不写入浏览器存储，清除结果不会删除原文件或已下载的副本。取包码是公钥。密文不能证明来源，需对照可信构建记录核实摘要。仅限实验，不处理正式包。</details></aside>
+</main>
+<script>
+'use strict';
+// 限定输入规模，防止异常日志或压缩包耗尽手机内存。
+const $ = id => document.getElementById(id), MAX=262144, LOG=8388608;
+const check=(value,msg='格式不支持或文件不完整。')=>{if(!value)throw Error(msg)};
+const text=bytes=>new TextDecoder().decode(bytes);
+async function sha(bytes){
+  check(globalThis.crypto?.subtle,'浏览器无法在当前页面校验文件，请换用支持本地安全校验的浏览器。');
+  return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),n=>n.toString(16).padStart(2,'0')).join('');
+}
+// 默认只保留当前页密钥。可选恢复模式仅用于公开样例的临时取包密钥。
+let pair=null,busy=false,backupUrl='';
+const rsa={name:'RSA-OAEP',hash:'SHA-256'};
+const enc=new TextEncoder();
+const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b)));
+function decode(s){
+  check(typeof s==='string' && s.length<=4096);
+  const a=Uint8Array.from(atob(s),c=>c.charCodeAt(0));check(b64(a)===s);return a;
+}
+// 单次随机恢复码与备份文件分开保管，不复用任何签名口令。
+async function backupKey(code){
+  check(/^[0-9a-f]{64}$/.test(code));
+  return crypto.subtle.importKey('raw',Uint8Array.from(code.match(/../g),x=>parseInt(x,16)),'AES-GCM',false,['wrapKey','unwrapKey']);
+}
+function params(iv,pub){
+  return {name:'AES-GCM',iv,additionalData:enc.encode('MY-N1-R34|'+pub)};
+}
+// 认证绑定公钥，重新导入的私钥禁止导出。实际加解密验证两把钥匙匹配。
+async function recover(record,code){
+  check(record?.format==='N1-R34' && record.pub?.length===564);
+  const iv=decode(record.iv);check(iv.length===12);
+  const pk=await crypto.subtle.importKey('spki',decode(record.pub),rsa,true,['encrypt']);
+  check(pk.algorithm.modulusLength===3072 && b64(pk.algorithm.publicExponent)==='AQAB');
+  const sk=await crypto.subtle.unwrapKey('pkcs8',decode(record.wrapped),await backupKey(code),params(iv,record.pub),rsa,false,['decrypt']);
+  const challenge=crypto.getRandomValues(new Uint8Array(32));
+  const sealed=await crypto.subtle.encrypt({name:rsa.name},pk,challenge);
+  const answer=await crypto.subtle.decrypt({name:rsa.name},sk,sealed);
+  check(!sk.extractable && b64(answer)===b64(challenge));
+  return {privateKey:sk,publicKey:pk};
+}
+async function createKeys(backup){
+  const keys=await crypto.subtle.generateKey({...rsa,modulusLength:3072,publicExponent:new Uint8Array([1,0,1])},backup,['encrypt','decrypt']);
+  const pub=b64(await crypto.subtle.exportKey('spki',keys.publicKey));
+  if(!backup)return {keys,pub};
+  // 仅此选择下，初始临时密钥可被浏览器加密封装。页面不保存可导出版本。
+  const iv=crypto.getRandomValues(new Uint8Array(12));
+  const code=Array.from(crypto.getRandomValues(new Uint8Array(32)),v=>v.toString(16).padStart(2,'0')).join('');
+  const wrapped=await crypto.subtle.wrapKey('pkcs8',keys.privateKey,await backupKey(code),params(iv,pub));
+  const record={format:'N1-R34',pub,iv:b64(iv),wrapped:b64(wrapped)};
+  return {keys:await recover(record,code),pub,code,record};
+}
+function controls(){
+  $('generate').disabled=$('resume').disabled=$('backup').disabled=busy||!!pair;
+  $('pick').disabled=busy;
+}
+function showKeys(keys,pub){
+  // 只把标准格式的临时公钥放进命令。先核对云端脚本内容，版本不一致就停止。
+  check(/^[A-Za-z0-9+/]{563}=$/.test(pub));
+  $('command').value="set +x && echo '911c73875c4dee3db9963b414f68c2c76480d38dc283e4fcfc018e1b742bb242  native-probe/secure_build.py' | sha256sum -c - && N1_PUBLIC='"+pub+"' python3 -I native-probe/secure_build.py --encrypted-build";
+  $('cloud').hidden=false;
+  pair=keys;$('pub').value=pub;$('pub').hidden=false;
+}
+// 本地文件环境可能不允许写入剪贴板，此时保留手动复制入口。
+$('copy').onclick=async()=>{
+  try{await navigator.clipboard.writeText($('command').value);$('note').textContent='已复制。仅粘贴到独立测试任务。'}
+  catch{ $('command').select();$('note').textContent='请长按命令框，全选并复制。' }
+};
+$('generate').onclick=async()=>{
+  if(pair||busy)return;
+  clearResult();const current=version;busy=true;controls();
+  $('status').textContent='正在生成临时取包码…';
+  try{
+    const item=await createKeys(!!$('backup').checked);
+    if(current!==version)return;
+    if(item.record){
+      backupUrl=URL.createObjectURL(new Blob([JSON.stringify(item.record)],{type:'application/json'}));
+      $('export').href=backupUrl;
+      $('secret').value=item.code;$('kit').hidden=false;
+    }
+    showKeys(item.keys,item.pub);
+    $('status').textContent=item.record?'请下载备份，并将恢复码单独保存。两者缺一不可。':'普通模式已就绪。离开或刷新可能丢失取包能力。';
+  }catch(e){if(current===version)$('status').textContent='生成失败。请检查浏览器兼容性，或取消备份后重试普通模式。'}
+  finally{busy=false;controls()}
+};
+$('reveal').onclick=()=>{$('secret').type=$('secret').type==='password'?'text':'password'};
+// 只读取用户主动选择的小型恢复文件，拒绝证书、日志和应用包。
+$('resume').onclick=async()=>{
+  if(busy||pair)return;
+  const file=$('recovery').files[0],code=$('code').value.trim();
+  clearResult();busy=true;controls();const current=version;
+  $('code').value='';$('recovery').value='';
+  try{
+    check(file && file.size<=8192 && /\.json$/i.test(file.name));
+    const record=JSON.parse(await file.text());
+    const keys=await recover(record,code);
+    if(current!==version)return;
+    showKeys(keys,record.pub);
+    $('status').textContent='已恢复原取包码，可以继续核对文件。';
+  }catch(e){if(current===version)$('status').textContent='恢复失败。请重新选择配套的 JSON 备份和恢复码。'}
+  finally{busy=false;controls()}
+};
+$('forget').onclick=()=>{
+  clearResult();pair=null;
+  $('cloud').hidden=true;$('command').value='';$('note').textContent='';
+  if(backupUrl)URL.revokeObjectURL(backupUrl);backupUrl='';
+  $('export').removeAttribute('href');$('kit').hidden=true;
+  for(const id of ['code','secret','pub','recovery'])$(id).value='';
+  $('secret').type='password';$('pub').hidden=true;$('backup').checked=false;controls();
+  $('status').textContent='已清除页面中的取包信息。下载的备份和恢复码仍需自行删除。';
+};
+// R3 只接受密文。旧的明文日志、混合任务及缺行日志均停止处理。
+async function restore(bytes){
+  const key=pair?.privateKey;
+  check(key,'请先恢复原取包码或回到原页面。');
+  let started=false,ended=false,size=0,i=0;
+  const buf=new Uint8Array(MAX+412);
+  for(const [row] of text(bytes).matchAll(/[^\r\n]+/g)){
+    const at=row.indexOf('MYN3:');
+    check(!row.includes('MYN1:'),'不接收旧版明文数据。');
+    if(at<0)continue;
+    check(!ended && row.length-at<512,'日志重复或过长。');
+    const value=row.slice(at+5).trim();
+    if(!started){check(value==='BEGIN','日志开头缺失。');started=true;continue}
+    if(value==='END'){ended=true;continue}
+    check(value.startsWith(String(i++).padStart(4,'0')+':'),'日志缺行、重复或乱序。');
+    const part=value.slice(5);
+    check(part.length<=192 && /^[A-Za-z0-9+/]+={0,2}$/.test(part));
+    const raw=atob(part);check(btoa(raw)===part && size+raw.length<=buf.length);
+    for(const c of raw)buf[size++]=c.charCodeAt(0);
+  }
+  check(ended && size>412,'找不到完整的 R3 加密数据。');
+  try{
+    const raw=await crypto.subtle.decrypt({name:'RSA-OAEP'},key,buf.slice(0,384));
+    const aes=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
+    return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:buf.slice(384,396),additionalData:new TextEncoder().encode('Manyi-N1-R3')},aes,buf.slice(396,size)));
+  }catch(e){throw Error('取包码不匹配或密文已损坏，已停止。')}
+}
+// 只在内存读取 ZIP 目录。拒绝分卷、加密、重复路径及超限数据，不写出内部文件。
+function directory(bytes,limit){
+  const v=new DataView(bytes.buffer,bytes.byteOffset,bytes.length);
+  const u=o=>v.getUint16(o,true), w=o=>v.getUint32(o,true);
+  let end=bytes.length-22;
+  while(end>=0 && end>=bytes.length-65557 && (w(end)!==0x06054b50 || end+22+u(end+20)!==bytes.length))end--;
+  check(end>=0 && w(end)===0x06054b50 && !w(end+4) && u(end+8)===u(end+10) && u(end+10)<=512);
+  let pos=w(end+16), total=0;const start=pos, entries=new Map();
+  check(pos+w(end+12)===end);
+  for(let j=0;j<u(end+10);j++){
+    check(w(pos)===0x02014b50 && !(u(pos+8)&1) && !u(pos+34));
+    const method=u(pos+10), packed=w(pos+20), len=w(pos+24), off=w(pos+42);
+    const name=text(bytes.subarray(pos+46,pos+46+u(pos+28)));
+    total+=len;
+    check(total<=limit && !entries.has(name) && !name.includes('..') && !name.startsWith('/') && !name.includes('\\') && !name.includes('\0'));
+    check(w(off)===0x04034b50 && u(off+8)===method && u(off+6)===u(pos+8) && [0,8].includes(method));
+    check(text(bytes.subarray(off+30,off+30+u(off+26)))===name);
+    const from=off+30+u(off+26)+u(off+28);
+    check(from+packed<=start);
+    entries.set(name,{len,method,chunk:bytes.subarray(from,from+packed),crc:w(pos+16)});
+    pos+=46+u(pos+28)+u(pos+30)+u(pos+32);
+  }
+  check(pos===end);return entries;
+}
+// 按实际输出长度限制解压，并检查读取条目的 ZIP 校验码。
+async function read(entry){
+  check(entry,'缺少所需文件。');
+  const {len,method,chunk,crc}=entry;let data=chunk;
+  if(method===8){
+    check(globalThis.DecompressionStream,'浏览器不支持本地解压。');
+    const reader=new Blob([chunk]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader();
+    data=new Uint8Array(len);let offset=0;
+    try{while(true){
+      const {done,value}=await reader.read();if(done)break;
+      check(offset+value.length<=len);data.set(value,offset);offset+=value.length;
+    }check(offset===len)}finally{await reader.cancel().catch(()=>{})}
+  }
+  check(data.length===len);let sum=-1;
+  for(const byte of data){sum^=byte;for(let i=0;i<8;i++)sum=(sum>>>1)^((sum&1)?0xedb88320:0)}
+  check((~sum>>>0)===crc,'文件校验失败，可能已损坏。');return data;
+}
+// 与 N1 打包脚本核对同一组字段。这里不执行应用代码，也不推断签名有效。
+async function inspect(data){
+  check(data.length<=MAX,'包超过 256 KiB。');
+  const app=directory(data,2*MAX), names=[...app.keys()].filter(n=>n.endsWith('.hap'));
+  check(names.length===1,'只支持一个模块的 N1 测试包。');
+  const hap=directory(await read(app.get(names[0])),4*1024*1024);
+  check(hap.get('module.json')?.len<=65536,'模块描述文件缺失或过大。');
+  const info=JSON.parse(text(await read(hap.get('module.json'))));
+  check(info.app?.bundleName==='com.manyiai.translator','应用包名不符。');
+  check(['20','60000020','6.0.0.20','6.0.0(20)'].includes(String(info.app.targetAPIVersion)),'系统版本配置不符。');
+  check(info.app.debug===false || info.app.debug===undefined,'调试标记异常。');
+  const p=info.module?.requestPermissions;
+  check(Array.isArray(p)&&p.length===1&&p[0]?.name==='ohos.permission.USE_FLOAT_BALL','权限和闪控球样例不符。');
+  check((await read(hap.get('ets/modules.abc'))).length>0,'缺少程序内容。');
+}
+// 清除上次下载地址，防止选择错误文件后仍下载上一个结果。
+let version=0,url='';
+function clearResult(keep=false){
+  if(keep!==true)$('expected').value='';
+  version++;if(url)URL.revokeObjectURL(url);url='';
+  $('save').hidden=true;$('save').removeAttribute('href');$('hash').textContent='';
+  $('file').value='';$('status').className='';$('status').textContent='已清除本页结果。';
+}
+// 修改指纹后旧链接立即失效；分段日志不能自行提供可信来源。
+$('expected').oninput=()=>clearResult(true);
+$('clear').onclick=()=>clearResult();
+$('pick').onclick=()=>{$('file').click()};
+$('file').onchange=async()=>{
+  const file=$('file').files[0];clearResult(true);if(!file)return;
+  const now=version;$('status').textContent='正在本机检查…';
+  try{
+    check(/\.(txt|log|app|zip)$/i.test(file.name),'请选择日志或测试包。');
+    const expected=$('expected').value.trim().toLowerCase();
+    const direct=/\.app$/i.test(file.name);
+    check((direct&&!expected)||/^[a-f0-9]{64}$/.test(expected),'请填写独立核实的 64 位文件指纹。');
+    check(file.size<=(direct?MAX:LOG),'文件太大。');
+    let bytes=new Uint8Array(await file.arrayBuffer());
+    if(/\.zip$/i.test(file.name)){
+      const logs=[...directory(bytes,LOG)].filter(([name])=>/\.(log|txt)$/i.test(name));
+      check(logs.length===1,'请解压后单独选择一份构建日志。');bytes=await read(logs[0][1]);
+    }
+    const data=direct?bytes:await restore(bytes);
+    const hash=await sha(data);
+    check(!expected||expected===hash,'与构建记录不一致，已停止。');
+    await inspect(data);if(version!==now)return;
+    $('status').textContent=(direct?'直接检查':'日志还原')+'通过 · '+data.length+' 字节。包名、闪控球权限和模块结构符合预期。签名及来源待核实。';
+    $('hash').textContent='SHA-256  '+hash;
+    if(!direct){url=URL.createObjectURL(new Blob([data],{type:'application/octet-stream'}));$('save').href=url;$('save').hidden=false}
+  }catch(e){
+    if(version!==now)return;
+    $('status').className='bad';$('status').textContent=e.constructor===Error?e.message:'文件损坏或浏览器不支持该格式。';
+  }
+};
+</script></html>
