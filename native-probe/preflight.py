@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parent
 EXPECTED = {
     'Index.ets': '2a35874982f2d890eca30cbd223d2c6cebee037d4869209b8308775ca88d288a',
     'build.sh': '362be4e72ddd7e64cd27d4d8a737de0eb23723239a9858a1f4f74fea42ae6c94',
-    'prepare_release.py': 'b93de0091e0a065f5460cfb4d496037f7e0aea00ef54cff9ca550a3a3cf8417f',
+    'prepare_release.py': '59bdb7f51a0590c84db64c17cdfc8679e811418422e8bee3fa2b13833a12c2cf',
     'permission.fragment.json': '3a1f9fcb06012b9a3110f65ef6a8cbe2eb5ba879f6b240dc4923628d545e09ca',
 }
 
